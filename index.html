@@ -1473,21 +1473,22 @@ function createSand(canvas,space){
    ctx.drawImage(old,-r*1.22,-r*1.22,r*2.44,r*2.44);ctx.restore()
   }else old=null;
   ctx.globalAlpha=step;ctx.rotate(-.27*(1-step));
-  flow+=( (less.matches?0:faceFlow.roll)-flow)*.19;
+  flow+=((less.matches?0:faceFlow.roll)-flow)*.065;
   const spread=Math.abs(flow),dir=Math.sign(flow);
-  ctx.globalAlpha=step*(1-Math.min(1,spread*2.5));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  ctx.globalAlpha=step*(1-Math.min(.85,spread*1.25));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
   if(spread>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));
-    const cx=-faceFlow.x*.85,cy=faceFlow.y*.7;
+    const cx=-faceFlow.x*.42,cy=faceFlow.y*.35;
     const px=p.x-cx,py=p.y-cy,dist=Math.hypot(px,py);
     const influence=.32+.68*Math.exp(-dist*dist*.85);
-    const angle=-dir*spread*influence*(1.8+1.6*d+.32*sin(t*.9+p.a));
+    const angle=-dir*spread*influence*(.65+.65*d+.12*sin(t*.35+p.a));
     const ca=cos(angle),sa=sin(angle);
-    const stretch=1+spread*influence*(.22+.65*d);
-    const wind=-dir*spread*(.18+.48*d);
-    const nx=cx+(px*ca-py*sa)*stretch+wind+spread*.12*sin(t*1.1+p.a);
-    const ny=cy+(px*sa+py*ca)*stretch+spread*.15*cos(t*.85+p.a);
+    const stretch=1+spread*influence*(.06+.16*d);
+    const wind=-dir*spread*(.05+.12*d);
+    let nx=cx+(px*ca-py*sa)*stretch+wind+spread*.05*sin(t*.4+p.a);
+    let ny=cy+(px*sa+py*ca)*stretch+spread*.06*cos(t*.35+p.a);
+    const limit=Math.min(w,h)/(2*r*1.04)*.94;const radius=Math.hypot(nx,ny);if(radius>limit){nx*=limit/radius;ny*=limit/radius;}
     const dx=(nx-p.x)*r,dy=(ny-p.y)*r;
-    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,spread*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45);ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.09,y-dy*.09);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
+    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,spread*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45);ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.035,y-dy*.035);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;
   if(!less.matches){
    const scatter=sin(step*PI)+energy*.12;
