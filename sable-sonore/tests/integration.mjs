@@ -42,8 +42,12 @@ for (const page of [original, integrated]) {
   }
 }
 assert.ok(!original.includes('mountV2()'));
+assert.ok(integrated.includes('view.showModal()'));
+assert.ok(integrated.includes('entrance=artwork.animate('));
+assert.ok(integrated.includes('#aurora.quiet .lightFoot'));
+assert.ok(!integrated.includes('if(aurora.open){paintLight(t,pattern,b);return}'));
 assert.ok(integrated.includes('const v2Frame = mountV2();'));
-for (const part of ['showIntro','HapticChannel','LivingGlyph','LiquidLight']) {
+for (const part of ['showIntro','HapticChannel','LivingGlyph','LiquidLight','EdgeLight']) {
   assert.ok(integrated.includes('const '+part+' = (()=>{'));
 }
 console.log('OK · Deux lecteurs autonomes, cinq micro-séances, dix configurations, SVG, polices et modules.');

@@ -323,18 +323,97 @@ select{font-size:1rem;padding:3px 20px 4px 0}.volume{margin:7px 0 9px}.hint{marg
 @media(max-width:760px){#glow{font-size:.9rem;padding:6px 13px}.artTools{gap:7px}}
 @media(max-width:370px){#harmonyOpen,#glow{padding-inline:10px;gap:5px}}
 @media(max-height:450px){.lightFoot p,.lightTitle{display:none}#aurora[open]{justify-content:space-evenly}.lightCore{max-width:80%}}
-
-/* Optional branch effects sit behind the original Lueur controls. */
-#v2Waves,#v2Glyph{z-index:-1;pointer-events:none}
-#v2Waves{width:100%;height:100%;opacity:.64}
-#v2Glyph{width:min(80vw,24dvh);height:min(80vw,24dvh);top:10%;opacity:.96}
-#aurora:has(#v2Glyph) .lightCore{position:relative;top:3dvh}
+/* One full-viewport stage. Keep the four edges clear of all transport controls. */
+body:has(#aurora[open]){overflow:hidden}
+#aurora{
+  --focus-y:45%;--disc:min(86vw,56dvh);--fade:1.55s;
+  --safe-b:max(29px,env(safe-area-inset-bottom));--safe-t:max(26px,env(safe-area-inset-top));
+  width:100vw;max-width:100vw;margin:0;
+  background:radial-gradient(ellipse at 50% 45%,#13525180 0,#08292d73 32%,transparent 68%),linear-gradient(170deg,#021016,#041b21 41%,#021217 80%,#05171b);
+}
+#aurora[open]{padding:0;display:block}
+#aurora::backdrop{background:#020e13;backdrop-filter:none}
+#aurora .veilClip{opacity:.17;mix-blend-mode:screen;z-index:-3}
+#aurora #veil{background:radial-gradient(ellipse at 36% 41%,#ffb456,transparent 30%),radial-gradient(ellipse at 72% 54%,#00ffce,transparent 44%),radial-gradient(ellipse at 33% 70%,#1bd6d6,transparent 42%)}
+#aurora:after{background:radial-gradient(ellipse at 50% 85%,#0210129a,transparent 47%);z-index:-2}
+#v2Waves{width:100%;height:100%;opacity:.5;top:calc(var(--focus-y) - 48%);z-index:-1;mix-blend-mode:screen}
+#v2Edge{width:100%;height:100%;z-index:2;mix-blend-mode:screen}
+#aurora #space{
+  position:absolute;top:var(--focus-y);left:50%;transform:translate(-50%,-50%);
+  width:calc(var(--disc) * 1.13);height:calc(var(--disc) * 1.11);
+  pointer-events:none;z-index:1;
+}
+#aurora #sand{filter:drop-shadow(0 0 16px #2cf3db22)}
+#aurora .lightTitle,#aurora .lightFoot,#aurora .lightCore,#aurora .close{position:absolute;z-index:4}
+#aurora .lightTitle,#aurora .lightFoot,#aurora .lightCore{left:50%;transform:translateX(-50%)}
+#aurora .lightTitle,#aurora .lightFoot,#aurora .close,#aurora .lightCore{
+  transition:opacity .32s ease,scale .45s ease;color:var(--text);text-shadow:0 2px 12px #010f15;
+}
+#aurora .lightTitle{top:var(--safe-t);font:.75rem DM,system-ui;letter-spacing:.24em;gap:6px;color:var(--gold);white-space:nowrap;min-height:44px}
+#v2Glyph{position:static;width:42px;height:42px;transform:none;filter:brightness(1.7) drop-shadow(0 0 7px #ffdb8d65)}
+#aurora .close{top:var(--safe-t);right:max(28px,env(safe-area-inset-right));background:#021419a1;border:1px solid #e5daaf4d;z-index:5}
+#aurora .lightCore{top:calc(var(--focus-y) + var(--disc) * .54 + 1.5dvh);width:92%;pointer-events:none}
+#aurora #lightPhase{font-size:clamp(1.65rem,min(7.5vw,5.4dvh),3.7rem);line-height:1.06;color:#fff4db;text-wrap:balance}
+#aurora #lightSub{font-size:clamp(.8rem,2dvh,1.05rem);color:#cdf0e9;margin:6px 0 0;letter-spacing:.035em}
+#aurora .lightFoot{bottom:var(--safe-b);width:min(72%,275px);transform-origin:left bottom}
+#aurora .lightFoot p{font-size:.77rem;line-height:1.4;margin:0 auto 10px;color:#c6e7dc;text-wrap:balance}
+#aurora .actions{gap:9px;justify-content:center}
+#aurora .actions button{min-height:48px;height:48px;display:inline-flex;border:1px solid #a7e9e253;background:#06232bcc;font-size:.95rem;color:#ffe7b3;box-shadow:0 0 24px #64e6da14}
+#aurora .actions button:hover,#aurora .close:hover{background:#134043e8;border-color:#ffe8b0ad}
+#aurora #lightPlay{min-width:0;width:100%;flex:1;font-variant-numeric:tabular-nums;gap:7px;line-height:1.1}
+#aurora #lightStop{width:48px;color:var(--text)}
+#aurora .focusTime{display:block;width:88%;height:1px;margin:9px 6% 0;transform-origin:left;background:linear-gradient(90deg,transparent,#80e9dc,#ffda94);box-shadow:0 0 6px #71fbdb8f}
+#aurora.quiet .lightFoot,#aurora.quiet .close,#aurora.quiet .lightTitle,#aurora.quiet .lightCore{
+  transition-duration:var(--fade);opacity:.2;
+}
+/* Keep both native hit targets stationary even when a finger wakes the controls. */
+#aurora.quiet .lightFoot{opacity:.19}
+#aurora .lightFoot :is(svg,span){transition:scale .32s ease;pointer-events:none}
+#aurora.quiet .lightFoot :is(svg,span){transition-duration:var(--fade);scale:.8}
+#aurora.quiet .lightFoot p{opacity:0}
+#aurora.quiet .lightTitle{opacity:.31}
+#aurora.quiet .lightCore{opacity:.48;scale:.91;transform-origin:left center}
+#aurora.guided.quiet .lightCore{opacity:.83}
+#aurora :is(button:focus-visible, .lightFoot:has(:focus-visible)){opacity:1;scale:1}
+#aurora button:focus-visible{outline-color:var(--gold)}
 #about .v2Haptics{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
 #about .v2Haptics input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 dialog[aria-labelledby="sable-intro-title"] h2{margin:8px 0 16px}
 dialog[aria-labelledby="sable-intro-title"] button{min-height:44px}
-@media (max-height:520px){#v2Glyph{display:none}#aurora:has(#v2Glyph) .lightCore{top:0}}
-@media (prefers-reduced-motion:reduce){#v2Waves,#v2Glyph{display:none}#aurora:has(#v2Glyph) .lightCore{top:0}}
+@media(min-aspect-ratio:3/4) {
+ #aurora{--focus-y:43%;--disc:min(74vw,55dvh)}
+ #aurora .lightFoot{--safe-b:max(24px,env(safe-area-inset-bottom))}
+}
+@media(max-height:760px){
+ #aurora{--focus-y:42%;--disc:min(84vw,51dvh);--safe-b:max(23px,env(safe-area-inset-bottom));--safe-t:max(18px,env(safe-area-inset-top))}
+ #aurora .lightFoot p{display:none}
+}
+@media(max-height:580px){
+ #aurora{--focus-y:42%;--disc:min(82vw,48dvh);--safe-t:15px;--safe-b:15px}
+ #aurora .lightTitle{display:none}
+ #aurora #lightPhase{font-size:1.35rem}
+ #aurora #lightSub{margin-top:2px;font-size:.75rem}
+ #aurora .lightCore{max-width:98%}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #aurora{--focus-y:50%;--disc:min(44vw,82dvh)}
+ #aurora #space{left:50%}
+ #aurora .lightCore{width:23%;left:14%;top:43%}
+ #aurora .lightFoot{width:23%;left:86%;bottom:max(8%,env(safe-area-inset-bottom))}
+ #aurora .actions{flex-direction:column;gap:5px}
+ #aurora .actions button{font-size:.8rem}
+ #aurora #lightPlay{flex:none;padding:0 6px}
+ #aurora #lightPlay svg{width:15px}
+ #aurora .lightCore #lightPhase{font-size:clamp(1rem,3vw,1.6rem)}
+}
+@media(max-width:440px) and (max-height:450px){
+ #aurora{--focus-y:37%;--disc:min(71vw,42dvh)}
+ #aurora .lightCore{top:59%}#aurora #lightSub{display:none}
+}
+@media (prefers-reduced-motion:reduce){
+ #aurora *,#aurora.quiet *{transition:none!important;animation:none!important}
+ #v2Waves,#v2Glyph{display:none}
+}
 
 </style>
 <!--
@@ -1260,6 +1339,7 @@ function createSand(canvas,space){
  }
  function resize(){
   let box=space.getBoundingClientRect();
+  if(!box.width||!box.height)return;
   r=Math.min(box.height*.453,box.width*.439);
   w=mobile()?innerWidth:Math.min(innerWidth,2*(box.x+box.width*.5));h=box.height;
   dpr=Math.min(devicePixelRatio||1,2.25,1750/w);
@@ -1382,6 +1462,7 @@ function draw(ms){
   $('#hint').textContent=cfg.auto?'108, 190 puis 198 Hz · Durée égale pour chaque son.':tone.hint?tone.hint:key==='duo'?'Casque · Gauche 190 Hz, droite 198 Hz.':'Commence à faible volume.';
   lastTone=key;lastSecond=-1
  }
+ v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);
  if(second!==lastSecond){
   let hz=tone.meta|| (key==='duo'?'190 + 198 Hz · Écart de 8 Hz':tone.freq[0]+' Hz · Son pur');
   let title=tone.label,detail=hz;
@@ -1407,8 +1488,7 @@ function draw(ms){
   }
   lastSecond=second
  }
- v2Frame(ms,t,cfg.duration,key,tone.icon,b,playing(),aurora.open);
- if(aurora.open){paintLight(t,pattern,b);return}
+ if(aurora.open)paintLight(t,pattern,b);
  paint(ms,key,pattern&&['playing','paused'].includes(state)?b.scale:.7,['playing','paused'].includes(state))
 }
 function frame(ms){draw(ms);requestAnimationFrame(frame)}
@@ -1906,6 +1986,191 @@ class LivingGlyph {
 
 return LivingGlyph;
 })();
+const EdgeLight = (()=>{
+// Four independent ribbons along the physical screen edges.
+// The still dust and the diffused light are rasterized only when the view changes size.
+const {sin,cos,PI,pow,min,max} = Math;
+const tau=2*PI;
+const mint='#16edc6', ice='#bffffd', pearl='#fffbee', sun='#ffb45c';
+function tile(w,h) {
+  const c=document.createElement('canvas');
+  c.width=w;c.height=h;
+  return c.getContext('2d');
+}
+function haze(g,x,y,w,h,tint,opacity) {
+  const grad=g.createRadialGradient(0,0,0,0,0,1);
+  grad.addColorStop(0,tint);
+  grad.addColorStop(.24,tint+'86');
+  grad.addColorStop(.58,tint+'23');
+  grad.addColorStop(1,tint+'00');
+  g.save();g.translate(x,y);g.scale(w,h);g.globalAlpha=opacity;
+  g.fillStyle=grad;g.fillRect(-1,-1,2,2);g.restore();
+}
+function makeStar(tint) {
+  const g=tile(384,160);
+  g.translate(192,80);g.globalCompositeOperation='lighter';
+  haze(g,0,0,125,66,tint,.44);
+  haze(g,0,0,180,4,tint,.68);
+  haze(g,0,0,29,25,tint,.95);
+  haze(g,0,0,5,50,pearl,.47);
+  g.fillStyle=pearl;
+  g.beginPath();g.moveTo(-92,0);
+  g.quadraticCurveTo(-3,-1,0,-29);g.quadraticCurveTo(3,-1,92,0);
+  g.quadraticCurveTo(3,1,0,29);g.quadraticCurveTo(-3,1,-92,0);g.fill();
+  g.beginPath();g.arc(0,0,6,0,tau);g.fill();
+  return g.canvas;
+}
+function sparkle(g,s,x,y,r,alpha,turn=false) {
+  g.save();g.translate(x,y);
+  if(turn)g.rotate(PI/2);
+  g.globalAlpha=alpha;
+  g.drawImage(s,-r,-r*5/12,r*2,r*5/6);
+  g.restore();
+}
+function bank(side,depth) {
+  const k=side*1.73+.22;
+  return (u,phase=0) => {
+    const a=phase+k;
+    return depth*(.138+.076*sin(u*10+a)+.045*cos(u*18-1.6*a)+.019*sin(u*31+.8*a))
+      *(.66+.34*sin(PI*u));
+  };
+}
+function sideFrame(g,i,w,h) {
+  if(i===1)g.translate(w,0);
+  if(i===2)g.translate(w,h);
+  if(i===3)g.translate(0,h);
+  g.rotate(i*PI/2);
+}
+
+class EdgeLight {
+  constructor(canvas) {
+    this.canvas=canvas;
+    this.ctx=canvas.getContext('2d');
+    this.sprites=[makeStar(mint),makeStar(sun),makeStar(ice)];
+  }
+  resize(w,h,dpr) {
+    if(this.w===w&&this.h===h&&this.dpr===dpr)return;
+    this.w=w;this.h=h;this.dpr=dpr;
+    const g=tile(this.canvas.width=Math.round(w*dpr),this.canvas.height=Math.round(h*dpr));
+    this.dust=g.canvas;
+    g.scale(dpr,dpr);g.globalCompositeOperation='lighter';
+    this.ctx.setTransform(dpr,0,0,dpr,0,0);
+    this.last=-1;
+    this.depth=min(174,max(66,min(w,h)*.217));
+    const d=this.depth;
+    let seed=84621;
+    const random=()=>{seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296};
+    const normal=()=>random()+random()+random()+random()-2;
+    this.sides=[];
+    const scale=min(1.48,max(.78,min(w,h)/460));
+    for(let i=0;i<4;i++){
+      const len=i%2?h:w;
+      const path=bank(i,d);
+      this.sides.push({len,path});
+      g.save();sideFrame(g,i,w,h);
+      const tint=u=>sin(u*8.6+1.7*i)>.44?sun:mint;
+      // Light sources are outside the glass, their glow spills inward.
+      for(let j=0;j<7;j++){
+        const u=(j+.26+random()*.5)/7;
+        haze(g,len*u,-d*.1,len*.36,d*(.7+random()*.75),tint(u),.095+random()*.08);
+      }
+      // A set of fine curved filaments fades in and out of denser grains.
+      for(let j=0;j<33;j++){
+        const delta=normal()*.44;
+        g.lineWidth=(.28+random()*.47)*scale;
+        g.globalAlpha=.024+random()*.068;
+        const col=g.createLinearGradient(0,0,len,0);
+        for(let l=0;l<=10;l++)col.addColorStop(l/10,l%3===0?'#99ffee00':tint(l/10));
+        g.strokeStyle=col;g.beginPath();
+        for(let x=0;x<=len+2;x+=2){
+          const u=x/len;
+          const y=path(u,delta)+d*delta*(.075+.13*sin(u*14+i))+.7*sin(u*35+j);
+          g.lineTo(x,y);
+        }
+        g.stroke();
+      }
+      const n=Math.floor(len*6.9/scale);
+      for(let j=0;j<n;j++){
+        const u=random(),x=u*len;
+        const spread=pow(random(),3);
+        const y=path(u,normal()*.27)+normal()*d*(.046+.53*spread);
+        const radius=(.25+pow(random(),4)*1.6)*scale;
+        g.globalAlpha=(.22+.78*random())*(1-.5*spread)*(.68+.32*sin(u*19+i));
+        g.fillStyle=j%3===0?pearl:j%5===0?ice:tint(u);
+        g.fillRect(x,y,radius,radius);
+        if(j%19===0)sparkle(g,this.sprites[j%3],x,y,(3+random()*11)*scale,.29+random()*.61);
+      }
+      // Stars scattered toward the centre give the frame depth.
+      for(let j=0;j<len*.87;j++){
+        const x=random()*len,y=d*(.13+random()**2*1.6);
+        const radius=(.35+random()**3*1.1)*scale;
+        g.globalAlpha=.08+random()*.48;g.fillStyle=j%3?ice:sun;
+        g.fillRect(x,y,radius,radius);
+        if(j%67===0)sparkle(g,this.sprites[j%3],x,y,scale*(9+14*random()),.63);
+      }
+      g.restore();
+    }
+  }
+  draw(t,breath,still) {
+    const {ctx:g,w,h,depth:d}=this;
+    if(!w||!h)return;
+    const time=still?0:t;
+    if(this.last===time&&this.fixed===still)return;
+    this.last=time;this.fixed=still;
+    const b=still ? .5 : breath;
+    g.clearRect(0,0,w,h);
+    g.save();g.globalCompositeOperation='lighter';
+    g.globalAlpha=.76+b*.23;
+    g.drawImage(this.dust,0,0,w,h);
+    for(let side=0;side<4;side++){
+      const {len,path}=this.sides[side];
+      g.save();sideFrame(g,side,w,h);
+      const direction=side%2?-1:1;
+      const k=side*1.83;
+      for(let j=0;j<3;j++){
+        // Slow outside flares and their thin reflected rays.
+        const u=(j+.51+.38*sin(time*.18+k+j*2.7))/3;
+        const x=len*u, power=.46+.23*b+.18*sin(time*.64+j*2.1+k);
+        const col=(j+side)%3;
+        haze(g,x,-3,d*1.15,d*.79,col===1?sun:mint,.28*power);
+        sparkle(g,this.sprites[col],x,-1.7,d*(.78+power*.78),power);
+        sparkle(g,this.sprites[col],x,2.4,d*.78,power*.76,true);
+      }
+      // A few hundred individual migrating specks on each edge.
+      for(let j=0;j<len*.42;j++){
+        const u=(j*.61803399+direction*time*(.007+(j%8)*.001)+1024)%1;
+        const x=u*len, y=path(u,.28*sin(time*.19+k))+d*.16*sin(47*j+time*.42)*cos(j*15.3);
+        const a=.5+.5*sin(j*4.74+time*(.54+.03*(j%12)));
+        g.globalAlpha=.17+.78*a*a;g.fillStyle=j%6?pearl:mint;
+        g.fillRect(x,y,.9+a,.6+a);
+        if(j%21===0)sparkle(g,this.sprites[j%3],x,y,d*(.09+.13*a),.38+.51*a);
+      }
+      // Bright heads with tapering, curved tails. No flashes or hard resets.
+      const count=Math.max(2,Math.round(len/360));
+      for(let j=0;j<count;j++){
+        const u0=(direction*time*(.037+.003*(side%3))+j/count+.137+k+1024)%1;
+        const ramp=min(1,u0*14,(1-u0)*14),phase=.23*sin(time*.29+k+j);
+        const colour=(j+side)%3;
+        const length=min(145,d*1.4);
+        for(let l=55;l>=0;l--){
+          const a=1-l/56,u=u0-direction*l*length/(56*len);
+          if(u<0||u>1)continue;
+          const x=len*u,y=path(u,phase)+sin(l*.49+time+j)*(1-a)*d*.04;
+          const r=.38+1.38*a*a;
+          g.globalAlpha=ramp*a*a*.83;g.fillStyle=colour===1?sun:ice;
+          g.fillRect(x-r*1.3,y-r*.61,r*2.6,r*1.22);
+          if(l%4===0)sparkle(g,this.sprites[colour],x,y,12*a,.37*ramp*a);
+          if(!l)sparkle(g,this.sprites[colour],x,y,d*(.49+.18*b),ramp*.97);
+        }
+      }
+      g.restore();
+    }
+    g.restore();
+  }
+}
+
+return EdgeLight;
+})();
 const LiquidLight = (()=>{
 // Transparent visual layer; draw before LivingGlyph on a separate canvas.
 class LiquidLight {
@@ -2001,60 +2266,143 @@ function mountV2() {
     if (location.hash !== '#seances' && !document.querySelector('dialog[open]')) showIntro();
   }, {once:true});
 
-  let waves, glyph, icon, last = null, lastAudio = -1, broken = false;
-  let wasGuided = false;
-  function paint(ms,t,duration,shape,breath,running) {
-    if (!waves) {
-      waves = new LiquidLight(makeLayer('v2Waves'),{grains:800});
-      glyph = new LivingGlyph(makeLayer('v2Glyph'),{count:1500});
+  const view = document.querySelector('#aurora');
+  const sand = document.querySelector('#space');
+  const artwork = sand.querySelector('#sand');
+  let entrance;
+  const home = sand.parentElement;
+  const caption = document.querySelector('.caption');
+  const top = view.querySelector('.lightTitle');
+  const close = view.querySelector('.close');
+  const foot = view.querySelector('.lightFoot');
+  const timer = document.createElement('i');
+  timer.setAttribute('aria-hidden','true');
+  timer.className='focusTime';
+  foot.append(timer);
+  top.replaceChildren(document.createTextNode('Fée Belette'));
+  close.setAttribute('aria-label','Revenir aux réglages');
+  close.title='Revenir aux réglages sans couper le son';
+  view.setAttribute('aria-label','Sable sonore · Séance en immersion');
+  const hint = foot.querySelector('p');
+  const help = document.createElement('p');
+  help.textContent='La séance agrandit automatiquement le médaillon. Touche l’écran pour retrouver les commandes. La croix te ramène aux réglages sans couper le son. Lueur permet de revenir à la vue immersive.';
+  document.querySelector('#about h3').before(help);
+
+  let running=false, quietAfter=0, wasGuided=false;
+  let waves, glyph, edge, icon, last = null, lastAudio = -1, broken = false;
+  let resizeNeeded=true;
+  const wake = () => {
+    quietAfter=performance.now()+3600;
+    view.classList.remove('quiet');
+  };
+  view.addEventListener('pointerdown',wake);
+  view.addEventListener('keydown',wake);
+  view.addEventListener('focusin',wake);
+  view.addEventListener('pointermove',e=>{
+    if(e.pointerType==='mouse' && (e.movementX||e.movementY))wake();
+  });
+  const putBack = () => {
+    if(sand.parentElement===home || view.open)return;
+    entrance?.cancel();
+    entrance=undefined;
+    home.insertBefore(sand,caption);
+    view.classList.remove('quiet','playing');
+    last=null;
+  };
+  view.addEventListener('close',putBack);
+  window.addEventListener('resize',()=>{resizeNeeded=true});
+  reduced.addEventListener('change',()=>{resizeNeeded=true});
+  function enter() {
+    // Reparent the existing artwork. The same grains, waves and note transitions
+    // are used on both screens, with no second player or hidden sound source.
+    const before=sand.getBoundingClientRect();
+    view.append(sand);
+    const after=sand.getBoundingClientRect();
+    // ResizeObserver measures #space. Animate only its child so the dimensions
+    // it sees already correspond to the final size of the medallion.
+    if(!reduced.matches && artwork.animate && before.width && after.width) {
+      const dx=before.x+before.width/2-after.x-after.width/2;
+      const dy=before.y+before.height/2-after.y-after.height/2;
+      const zoom=Math.min(.83,Math.min(before.width,before.height)/Math.min(after.width,after.height));
+      entrance=artwork.animate([
+        {transform:'translateX(-50%) translate('+dx+'px,'+dy+'px) scale('+zoom+')',opacity:.68},
+        {transform:'translateX(-50%) scale(1)',opacity:1}
+      ],{duration:1350,easing:'cubic-bezier(.22,.7,.21,1)'});
     }
-    const w = innerWidth, h = innerHeight;
-    const density = Math.min(devicePixelRatio || 1, 1.6, 1600 / Math.max(w,h));
-    const size = Math.round(Math.min(w*.8,h*.24) * density);
-    const changed = waves.canvas.width !== Math.round(w*density)
-      || waves.canvas.height !== Math.round(h*density) || glyph.canvas.width !== size;
-    if (changed) {
-      waves.canvas.width = Math.round(w*density);
-      waves.canvas.height = Math.round(h*density);
-      glyph.canvas.width = glyph.canvas.height = size;
-    }
-    if (last !== null && !changed && icon === shape && (lastAudio === t || ms-last < 1000/25)) return;
-    if (icon !== shape) {
-      const points = glyphPoints(shape);
-      if (points.length) glyph.setGlyph(points);
-      icon = shape;
-    }
-    const dt = last === null || !running ? 0 : Math.min(.05,Math.max(0,ms-last)/1000);
-    if (last === null || !running) glyph.transition = 1;
-    last = ms;
-    lastAudio = t;
-    const frame = {
-      dt,
-      breath: breath.name ? breath.scale : .5-.5*Math.cos(t*Math.PI/8),
-      immersion: Math.min(1, t/5, Math.max(0,duration-t)/5)
-    };
-    waves.draw(frame);
-    glyph.draw(frame);
+    wake();
+    resizeNeeded=true;
   }
 
-  return function update(ms,t,duration,key,toneIcon,breath,running,open) {
-    const guided = running && vibration.checked && Boolean(breath.name);
+  function paint(ms,t,duration,shape,breath) {
+    if (!edge) {
+      edge = new EdgeLight(makeLayer('v2Edge'));
+      waves = new LiquidLight(makeLayer('v2Waves'),{grains:740});
+      glyph = new LivingGlyph(makeLayer('v2Glyph'),{count:1100});
+      top.prepend(glyph.canvas);
+    }
+    if (!resizeNeeded && last!==null && icon===shape &&
+        (lastAudio===t || reduced.matches || ms-last<1000/26)) return;
+    if(resizeNeeded){
+      const w=view.clientWidth,h=view.clientHeight;
+      if(!w||!h)return;
+      const density = Math.min(devicePixelRatio || 1, 1.65, 1850 / Math.max(w,h));
+      edge.resize(w,h,density);
+      waves.canvas.width=Math.round(w*density);
+      waves.canvas.height=Math.round(h*density);
+      glyph.canvas.width=glyph.canvas.height=112;
+      resizeNeeded=false;
+      last=null;
+    }
+    if (icon!==shape){
+      const points=glyphPoints(shape);
+      if(points.length)glyph.setGlyph(points);
+      icon=shape;
+    }
+    const dt=last===null||!running?0:Math.min(.05,Math.max(0,ms-last)/1000);
+    if(last===null||!running||reduced.matches)glyph.transition=1;
+    last=ms;
+    lastAudio=t;
+    const frame={
+      dt,
+      breath:breath.name?breath.scale:.5-.5*Math.cos(t*Math.PI/8),
+      immersion:Math.min(1,t/4,Math.max(0,duration-t)/4)
+    };
+    timer.style.transform='scaleX('+Math.min(1,t/duration)+')';
+    edge.draw(t,frame.breath,reduced.matches);
+    if (!reduced.matches) {
+      waves.draw(frame);
+      glyph.draw(frame);
+    }
+  }
+
+  return function update(ms,t,duration,key,toneIcon,breath,state) {
+    const starting=state==='playing' && !running;
+    running=state==='playing';
+    const guided=running && vibration.checked && Boolean(breath.name);
     if (guided && !wasGuided) pulses.start({enabled:true});
-    if (guided && breath.name !== 'Pause douce') {
-      pulses.update({elapsed:t,inhaling:breath.name === 'Inspire',remaining:duration-t});
+    if (guided && breath.name!=='Pause douce') {
+      pulses.update({elapsed:t,inhaling:breath.name==='Inspire',remaining:duration-t});
     }
     if (!guided && wasGuided) pulses.stop();
-    wasGuided = guided;
-    if (!open || broken || reduced.matches) {
-      last = null;
-      return;
-    }
+    wasGuided=guided;
+    // Open only on playback transitions, so dismissing the dialog is persistent
+    // while changing a sound, switching to the automatic path, or editing volume.
+    if(starting && !view.open && !document.querySelector('dialog[open]'))view.showModal();
+    if(!view.open){putBack();return}
+    if(sand.parentElement!==view)enter();
+    if(starting)wake();
+    const isPaused=state==='paused';
+    const text=running?'Touche l’écran pour les commandes':isPaused?'Séance en pause':'Écran seul · Sans flash';
+    if(hint.textContent!==text)hint.textContent=text;
+    view.classList.toggle('playing',running);
+    view.classList.toggle('guided',Boolean(breath.name));
+    view.classList.toggle('quiet',running && ms>=quietAfter);
+    if(broken)return;
     try {
-      paint(ms,t,duration,toneIcon || key,breath,running);
+      paint(ms,t,duration,toneIcon||key,breath);
     } catch (error) {
-      // An unsupported canvas or SVG path must never interrupt the sound or controls.
-      broken = true;
-      for (const layer of [waves,glyph]) layer?.canvas.remove();
+      broken=true;
+      for(const layer of [waves,glyph,edge])layer?.canvas.remove();
       console.warn('Lueur · Effets supplémentaires indisponibles',error);
     }
   };

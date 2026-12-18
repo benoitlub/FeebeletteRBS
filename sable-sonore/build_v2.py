@@ -38,24 +38,31 @@ def render():
     for marker, addition in [
         ("</style>", read("v2.css") + "\n"),
         ("const coach=createCoach();", inline_channels() + "\nconst v2Frame = mountV2();\n"),
-        ("if(aurora.open){paintLight(t,pattern,b);return}",
-         "v2Frame(ms,t,cfg.duration,key,tone.icon,b,playing(),aurora.open);\n "),
+        ("if(second!==lastSecond){",
+         "v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);\n "),
+        ("r=Math.min(box.height*.453,box.width*.439);",
+         "if(!box.width||!box.height)return;\n  "),
     ]:
         if page.count(marker) != 1:
             raise ValueError(f"Check the original player's insertion point: {marker}")
         page = page.replace(marker, addition + marker)
+    # The original canvas now lives inside Lueur during playback. Keep drawing it.
+    old = "if(aurora.open){paintLight(t,pattern,b);return}"
+    if page.count(old) != 1:
+        raise ValueError("Check the Lueur drawing hook")
+    page = page.replace(old, "if(aurora.open)paintLight(t,pattern,b);")
     return page.encode("utf-8")
 
 
 if __name__ == "__main__":
-    target = ROOT / "index.html"
+    target = (HERE / "dist" if sys.argv[1:] == ["--site"] else ROOT) / "index.html"
     page = render()
     if sys.argv[1:] == ["--check"]:
         if target.read_bytes() != page:
             sys.exit("Rebuild index.html with python3 sable-sonore/build_v2.py")
         print("OK · index.html")
-    elif not sys.argv[1:]:
+    elif not sys.argv[1:] or sys.argv[1:] == ["--site"]:
         target.write_bytes(page)
         print(target)
     else:
-        sys.exit("Usage: python3 sable-sonore/build_v2.py [--check]")
+        sys.exit("Usage: python3 sable-sonore/build_v2.py [--check | --site]")
