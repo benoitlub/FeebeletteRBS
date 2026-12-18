@@ -1474,9 +1474,9 @@ function createSand(canvas,space){
   }else old=null;
   ctx.globalAlpha=step;ctx.rotate(-.27*(1-step));
   flow+=((less.matches?0:faceFlow.roll)-flow)*.065;
-  dive+=((less.matches?0:Math.max(0,faceFlow.y))-dive)*.055;
+  const pitchDive=Math.max(0,(faceFlow.y-.18)/.82);const diveTarget=less.matches?0:pitchDive*(1-Math.min(1,faceFlow.brow*3));dive+=(diveTarget-dive)*.055;
   eyeX+=(Math.max(-1,Math.min(1,-faceFlow.x*.95+faceFlow.gazeX*.65))-eyeX)*.09;eyeY+=(Math.max(-1,Math.min(1,faceFlow.y*.85+faceFlow.gazeY*.55))-eyeY)*.09;
-  browSize+=(faceFlow.brow-browSize)*.07;const vortexZone=.38+.52*browSize;
+  browSize+=(faceFlow.brow-browSize)*.07;const vortexZone=.38+.25*browSize;
   const spread=Math.abs(flow),dir=Math.sign(flow),cloud=Math.max(spread,dive);
   ctx.globalAlpha=step*(1-Math.min(1,dive*1.5));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
   if(spread>.012&&dive<.95){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=Math.min(.92,spread*1.6)*(1-dive);const mask=ctx.createRadialGradient(eyeX*r,eyeY*r,0,eyeX*r,eyeY*r,r*vortexZone);mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.45,'rgba(0,0,0,.8)');mask.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=mask;ctx.fillRect((eyeX-vortexZone)*r,(eyeY-vortexZone)*r,2*vortexZone*r,2*vortexZone*r);ctx.restore();}
