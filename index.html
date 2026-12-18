@@ -1729,11 +1729,26 @@ function showSession(){
  $('#manual').disabled=live;
  $('#browse').disabled=live
 }
+const sessionIntroductions={
+ bowl:['Le bol de brume','Imagine une onde qui traverse le sable, puis s’efface.','Un bol chantant produit plusieurs composantes acoustiques et une résonance décroissante. Notre synthèse les évoque sans promettre un effet thérapeutique.'],
+ hum:['L’abeille','Laisse ton souffle devenir un fil d’or.','Le fredonnement associe vibration vocale et expiration lente. Respire confortablement, sans forcer ; tu peux choisir la variante silencieuse.'],
+ rose:['Onde rose','Deux notes, un paysage de grains.','Deux fréquences différentes au casque peuvent produire une perception de battement binaural. Les effets sur le bien-être restent incertains.'],
+ spring:['Source de Rotas','Écoute la source comme si tu étais sur Blacklace Island.','Les paysages sonores naturels peuvent être agréables ou apaisants selon les personnes. Ici, eau et oiseaux sont recréés numériquement.'],
+ piano:['Piano des marées','Laisse les notes dessiner leurs propres constellations.','La musique et un battement monaural discret se superposent. Cette composition est une exploration artistique, pas un protocole clinique validé.']
+};
+function sessionIntro(key){
+ const g=GUIDES[key],info=sessionIntroductions[key];if(!g||!info)return;
+ const d=document.createElement('dialog');d.setAttribute('aria-label',info[0]);d.style.cssText='max-width:min(420px,85vw);padding:26px;border:1px solid #a68b59;border-radius:22px;background:#09232c;color:#eee5d3;text-align:center;box-shadow:0 0 45px #143d44';
+ const add=(tag,txt)=>{const e=document.createElement(tag);e.textContent=txt;d.append(e);return e};
+ add('small','FÉE BELETTE · '+g.duration/60+' MIN');add('h2',info[0]).style.color='#e8ca91';add('p',info[1]).style.color='#9ce1d7';add('p',info[2]);add('p','Commence à faible volume. Arrête en cas d’inconfort.');
+ const go=add('button','Préparer la séance');go.className='primary';go.onclick=()=>d.close();
+ d.addEventListener('close',()=>{d.remove();$('#play').focus({preventScroll:true})},{once:true});document.body.append(d);d.showModal();go.focus();
+}
 function chooseSession(key){
  const g=SOUNDS[key];
  if(!g.group||!['idle','done'].includes(state))return;
  settings({auto:false,tone:key,duration:g.duration,breath:g.breath});
- gallery.close();$('#play').focus({preventScroll:true});
+ gallery.close();sessionIntro(g.group);
  if($('#play').getBoundingClientRect().bottom>innerHeight)$('#play').scrollIntoView({block:'nearest'})
 }
 for(const [key,g] of Object.entries(GUIDES)){
