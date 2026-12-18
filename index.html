@@ -477,6 +477,11 @@ dialog[aria-labelledby="sable-intro-title"] button{min-height:44px}
  #effects .close{top:9px}
 }
 
+ 
+.gestureRibbon{position:absolute;z-index:20;bottom: max(12px,env(safe-area-inset-bottom));left:8%;right:8%;overflow:hidden;pointer-events:none;color:#f1dfb5;font-size:12px;letter-spacing:.04em;text-shadow:0 1px 5px #000;mask-image:linear-gradient(90deg,transparent,#000 7%,#000 93%,transparent);opacity:0;transition:opacity .65s}
+.gestureRibbon.visible{opacity:1}.gestureRibbon span{display:inline-block;white-space:nowrap;animation:gestureScroll 19s linear both}.gestureRibbon:not(.visible) span{animation:none}@keyframes gestureScroll{from{transform:translateX(12vw)}to{transform:translateX(calc(-100% + 65vw))}}
+.inlineSessions{margin:12px 0 16px}.inlineSessions>small{display:block;color:#a6c8c3;margin-bottom:8px}.inlineSessionRow{display:flex;gap:8px;overflow-x:auto;padding:3px 1px 8px;scroll-snap-type:x proximity}.inlineSessionRow button{flex:0 0 auto;min-width:94px;display:grid;justify-items:center;gap:5px;padding:10px 8px;border:1px solid #527c78;border-radius:12px;background:#102e36;color:#e9dfc9;scroll-snap-align:start;font-size:12px}.inlineSessionRow button svg{width:24px;height:24px}.inlineSessionRow button[aria-pressed=true]{border-color:#e4c78b;background:#25403e}.inlineSessionRow button small{opacity:.7}.inlineSessionRow button:disabled{opacity:.5}
+@media(prefers-reduced-motion:reduce){.gestureRibbon span{animation:none;white-space:normal}.gestureRibbon{mask-image:none}}
 </style>
 <!--
 Copyright 2014 The DM Sans Project Authors (https://github.com/googlefonts/dm-fonts)
@@ -721,7 +726,7 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <button data-tone="ra"><svg><use href="#i-ra"/></svg><span>198 Hz<small>Disque de Râ</small></span></button>
 <button data-tone="duo"><svg><use href="#i-duo"/></svg><span>Binaural<small>190 + 198 Hz</small></span></button>
 </div>
-<div id="preset" hidden>
+<div class="inlineSessions"><small>Micro-séances · paysages sonores guidés</small><div class="inlineSessionRow" id="inlineSessionRow" role="group" aria-label="Micro-séances"></div></div><div id="preset" hidden>
 <div class="between"><button id="browse">Changer de séance</button><button id="manual">Sons libres</button></div>
 <div class="listen"><svg><use href="#i-bowl"/></svg><p id="guideText"></p></div>
 <div class="between"><label id="variantBox"><select id="variant" aria-label="Variante"></select><svg class="chev"><use href="#i-down"/></svg></label><span id="fixedVariant"></span><button id="evidence">L’étude</button></div>
@@ -1490,7 +1495,7 @@ function createSand(canvas,space){
   ctx.drawImage(lines,0,drift,w,h);
   ctx.translate(w/2,h/2);
   const z=less.matches?1:running?.89+.14*breathing:.982+.009*sin(t*.71);
-  if(!less.matches&&running&&faceFlow.wide>.20&&!wideLatch){bounceAt=ms;wideLatch=true}if(faceFlow.wide<.12)wideLatch=false;const bt=(ms-bounceAt)/1000;const bounce=less.matches||!running||bt>1.8?1:1+.16*Math.exp(-2.6*bt)*Math.sin(bt*15);ctx.scale(z*bounce*(less.matches?1:Math.cos(faceFlow.tongue*1.05)),z*bounce);ctx.transform(1,less.matches?0:faceFlow.tongue*.12,0,1,0,0);
+  if(!less.matches&&running&&faceFlow.wide>.20&&!wideLatch){bounceAt=ms;wideLatch=true}if(faceFlow.wide<.12)wideLatch=false;const bt=(ms-bounceAt)/1000;const bounce=less.matches||!running||bt>1.8?1:1+.16*Math.exp(-2.6*bt)*Math.sin(bt*15);ctx.scale(z*bounce,z*bounce);
   if(old&&step<1){
    ctx.save();ctx.globalAlpha=1-step;ctx.rotate(.31*step);ctx.scale(1-.12*step,1-.12*step);
    ctx.drawImage(old,-r*1.22,-r*1.22,r*2.44,r*2.44);ctx.restore()
@@ -1776,7 +1781,7 @@ function showSession(){
  $('.labels').hidden=inPreset;$('.tones').hidden=inPreset;
  $('#preset').hidden=!inPreset;
  $('#explore').classList.toggle('chosen',inPreset);
- $('#breath').disabled=inPreset&&tone.group==='hum';
+ $('#breath').disabled=inPreset&&tone.group==='hum';document.querySelectorAll('#inlineSessionRow button').forEach(b=>{b.setAttribute('aria-pressed',String(inPreset&&b.dataset.session===tone.group));b.disabled=['playing','paused','starting'].includes(state)});
  if(!inPreset)return;
  const live=['playing','paused','starting'].includes(state);
  $('.listen use').setAttribute('href','#i-'+tone.icon);$('#guideText').textContent=tone.description;
@@ -1811,13 +1816,13 @@ function chooseSession(key){
  const g=SOUNDS[key];
  if(!g.group||!['idle','done'].includes(state))return;
  settings({auto:false,tone:key,duration:g.duration,breath:g.breath});
- gallery.close();sessionIntro(g.group);
+ if(gallery.open)gallery.close();sessionIntro(g.group);
  if($('#play').getBoundingClientRect().bottom>innerHeight)$('#play').scrollIntoView({block:'nearest'})
 }
 for(const [key,g] of Object.entries(GUIDES)){
  const btn=document.createElement('button');btn.className='sessionItem';
  btn.innerHTML='<svg><use href="#i-'+g.icon+'"/></svg><span>'+g.label+'<small>'+g.meta+'</small></span><i>'+g.duration/60+' min</i>';
- btn.onclick=()=>chooseSession(key);$('#sessionList').append(btn)
+ btn.onclick=()=>chooseSession(key);$('#sessionList').append(btn);const tile=document.createElement('button');tile.type='button';tile.dataset.session=key;tile.setAttribute('aria-pressed','false');tile.innerHTML='<svg><use href="#i-'+g.icon+'"/></svg><span>'+g.label+'</span><small>'+g.duration/60+' min</small>';tile.onclick=()=>chooseSession(key);$('#inlineSessionRow').append(tile)
 }
 $('#explore').onclick=displayCollection;$('#browse').onclick=displayCollection;
 $('#manual').onclick=()=>settings({...priorFree,volume:cfg.volume});
@@ -2740,7 +2745,7 @@ function mountV2() {
   help.textContent='La séance agrandit automatiquement le médaillon. Touche l’écran pour retrouver les commandes. La croix te ramène aux réglages sans couper le son. Lueur permet de revenir à la vue immersive.';
   document.querySelector('#about h3').before(help);
 
-  let running=false, quietAfter=0;
+  let running=false, quietAfter=0, gestureUntil=0;const ribbon=document.createElement('div');ribbon.className='gestureRibbon';ribbon.setAttribute('aria-hidden','true');const ribbonText=document.createElement('span');ribbon.append(ribbonText);view.append(ribbon);
   let waves, glyph, edge, icon, last = null, lastAudio = -1, broken = false;
   let resizeNeeded=true;
   const wake = () => {
@@ -2838,7 +2843,7 @@ function mountV2() {
     if(starting && !view.open && !document.querySelector('dialog[open]'))view.showModal();
     if(!view.open){putBack();return}
     if(sand.parentElement!==view)enter();
-    if(starting)wake();
+    if(starting){wake();if(t<1){gestureUntil=ms+20000;ribbonText.textContent='Incline la tête : vortex  ✦  Regarde : guide les grains  ✦  Fronce : élargis  ✦  Ouvre la bouche : accélère  ✦  Baisse le menton : plonge  ✦  Double clignement : couleurs  ✦  Gros yeux : rebond'+(cosmicMode?'  ✦  Langue : filaments':'');ribbon.classList.remove('visible');void ribbon.offsetWidth;}}ribbon.classList.toggle('visible',running&&ms<gestureUntil);
     const isPaused=state==='paused';
     const text=running?'Touche l’écran pour les commandes':isPaused?'Séance en pause':'Écran seul · Sans flash';
     if(hint.textContent!==text)hint.textContent=text;
