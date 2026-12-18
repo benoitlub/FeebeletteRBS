@@ -2552,7 +2552,7 @@ class EdgeLight {
         }
         g.stroke();
       }
-      const n=Math.floor(len*6.9/scale);
+      const n=Math.floor(len*5.2/scale);
       for(let j=0;j<n;j++){
         const u=random(),x=u*len;
         const spread=pow(random(),3);
@@ -2564,7 +2564,7 @@ class EdgeLight {
         if(j%19===0)sparkle(g,this.sprites[j%3],x,y,(3+random()*11)*scale,.29+random()*.61);
       }
       // Stars scattered toward the centre give the frame depth.
-      for(let j=0;j<len*.87;j++){
+      for(let j=0;j<len*.65;j++){
         const x=random()*len,y=d*(.13+random()**2*1.6);
         const radius=(.35+random()**3*1.1)*scale;
         g.globalAlpha=.08+random()*.48;g.fillStyle=j%3?ice:sun;
@@ -2578,7 +2578,7 @@ class EdgeLight {
     const still=depth==='fixed';
     const {ctx:g,w,h,depth:d}=this;
     if(!w||!h)return;
-    const time=still?0:t;
+    const time=still?0:Math.floor(t*15)/15;
     if(this.last===time&&this.mode===depth)return;
     this.last=time;this.mode=depth;
     const b=still ? .5 : depth==='soft' ? .26+.48*breath : breath;
@@ -2610,13 +2610,13 @@ class EdgeLight {
         sparkle(g,this.sprites[col],x,2.4,d*.16,power*.76,true);
       }
       // A few hundred individual migrating specks on each edge.
-      for(let j=0;j<len*.42;j++){
+      for(let j=0;j<len*.25;j++){
         const u=(j*.61803399+direction*time*(.007+(j%8)*.001)+1024)%1;
         const x=u*len, y=path(u,.28*sin(time*.19+k))*(.82+.6*b)+d*.16*sin(47*j+time*.42)*cos(j*15.3);
         const a=.5+.5*sin(j*4.74+time*(.54+.03*(j%12)));
         g.globalAlpha=.17+.78*a*a;g.fillStyle=j%6?pearl:mint;
         g.fillRect(x,y,.9+a,.6+a);
-        if(j%21===0)sparkle(g,this.sprites[j%3],x,y,d*(.09+.13*a),.38+.51*a);
+        if(j%32===0)sparkle(g,this.sprites[j%3],x,y,d*(.09+.13*a),.38+.51*a);
       }
       // Bright heads with tapering, curved tails. No flashes or hard resets.
       const count=Math.max(2,Math.round(len/360));
@@ -2625,14 +2625,14 @@ class EdgeLight {
         const ramp=min(1,u0*14,(1-u0)*14),phase=.23*sin(time*.29+k+j);
         const colour=(j+side)%3;
         const length=min(145,d*1.4);
-        for(let l=55;l>=0;l--){
+        for(let l=54;l>=0;l-=2){
           const a=1-l/56,u=u0-direction*l*length/(56*len);
           if(u<0||u>1)continue;
           const x=len*u,y=path(u,phase)+sin(l*.49+time+j)*(1-a)*d*.04;
           const r=.38+1.38*a*a;
           g.globalAlpha=ramp*a*a*.83;g.fillStyle=colour===1?sun:ice;
           g.fillRect(x-r*1.3,y-r*.61,r*2.6,r*1.22);
-          if(l%4===0)sparkle(g,this.sprites[colour],x,y,12*a,.37*ramp*a);
+          if(l%8===0)sparkle(g,this.sprites[colour],x,y,12*a,.37*ramp*a);
           if(!l)sparkle(g,this.sprites[colour],x,y,d*.19,ramp*.97);
         }
       }
