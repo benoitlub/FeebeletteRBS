@@ -1276,7 +1276,7 @@ function createSand(canvas,space){
  let seed=3814;
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const gauss=()=>1.68*(rand()+rand()+rand()+rand()-2);
- let w,h,r,dpr,outer,lines,fig,old,which='djed',change=-1e5,last=-1e5;
+ let grainMap=new WeakMap(),flow=0;let w,h,r,dpr,outer,lines,fig,old,which='djed',change=-1e5,last=-1e5;
  function layer(width,height,paint){
   const el=document.createElement('canvas');el.width=Math.round(width*dpr);el.height=Math.round(height*dpr);
   const c=el.getContext('2d');c.scale(dpr,dpr);c.translate(width/2,height/2);
@@ -1341,7 +1341,7 @@ function createSand(canvas,space){
  function glyph(key){
   seed=6082;
   const side=r*2.44;
-  return layer(side,side,c=>{
+  const grains=[];const image=layer(side,side,c=>{
    const scale=Math.max(.40,r/221);
    c.scale(r,r);
    c.fillStyle='#061d20';c.beginPath();c.arc(0,0,.945,0,tau);c.fill();
@@ -1365,7 +1365,7 @@ function createSand(canvas,space){
    const colors=['#ffc262','#f7a94b','#fedf92','#ffca78','#ffebbb','#9beee2'];
    function dot(x,y,alpha,size,tint){
     const l=size*scale/r;
-    c.globalAlpha=alpha;c.fillStyle=colors[tint];c.fillRect(x,y,l,l)
+    c.globalAlpha=alpha;c.fillStyle=colors[tint];c.fillRect(x,y,l,l);if(grains.length<8000 && (Math.floor(x*997+y*719+size*101)%5===0))grains.push({x,y,alpha,size:l,color:colors[tint],a:x*47+y*31+size*17})
    }
    for(let j=0;j<18500;j++){
     const a=rand()*tau,k=j%3;
@@ -1437,7 +1437,7 @@ function createSand(canvas,space){
     let a=rand()*tau,d=.53+rand()*.37;
     star(c,cos(a)*d,sin(a)*d,.008+.01*rand())
    }
-  })
+  });grainMap.set(image,grains);return image
  }
  function resize(){
   let box=space.getBoundingClientRect();
@@ -1472,7 +1472,10 @@ function createSand(canvas,space){
    ctx.drawImage(old,-r*1.22,-r*1.22,r*2.44,r*2.44);ctx.restore()
   }else old=null;
   ctx.globalAlpha=step;ctx.rotate(-.27*(1-step));
-  ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  flow+=( (less.matches?0:faceFlow.roll)-flow)*.19;
+  const spread=Math.abs(flow),dir=Math.sign(flow);
+  ctx.globalAlpha=step*(1-Math.min(1,spread*2.5));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  if(spread>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));const dx=-dir*spread*r*(.28+1.4*d)+spread*r*.28*cos(p.a+t*.7);const dy=spread*r*(.65*sin(p.a+t*.55)+p.y*.35);const x=p.x*r+dx,y=p.y*r+dy;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,spread*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45);ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.09,y-dy*.09);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;
   if(!less.matches){
    const scatter=sin(step*PI)+energy*.12;
@@ -2809,7 +2812,7 @@ const v2Frame = mountV2();
  function stopFace(){token++;try{detector?.close()}catch{}detector=null;cancelAnimationFrame(raf);stream?.getTracks().forEach(t=>t.stop());stream=null;video.srcObject=null;sand.style.translate='';btn.textContent='Parallaxe visage : activer';btn.setAttribute('aria-pressed','false');particles=[];g?.clearRect(0,0,stars.width,stars.height);baseline=null;x=y=0;faceFlow.x=faceFlow.y=faceFlow.roll=0}
  function burst(){for(let i=0;i<100;i++){const a=Math.random()*Math.PI*2,v=1+Math.random()*4;particles.push({x:stars.width/2,y:stars.height/2,vx:Math.cos(a)*v,vy:Math.sin(a)*v,life:1})}}
  function render(){if(!stream)return;const w=view.clientWidth,h=view.clientHeight;if(stars.width!==w||stars.height!==h){stars.width=w;stars.height=h}g.clearRect(0,0,w,h);for(const p of particles){p.x+=p.vx;p.y+=p.vy;p.life-=.018;g.globalAlpha=Math.max(0,p.life);g.fillStyle='#fff5dc';g.fillRect(p.x,p.y,2,2)}particles=particles.filter(p=>p.life>0);g.globalAlpha=1;raf=requestAnimationFrame(render)}
- async function track(id){while(id===token&&stream){try{if(video.readyState>=2){const f=detector.detectForVideo(video,performance.now());const m=f.facialTransformationMatrixes?.[0]?.data;const l=f.faceLandmarks?.[0]?.[33],r=f.faceLandmarks?.[0]?.[263];if(m&&l&&r){const yaw=Math.atan2(m[8],m[10]),pitch=Math.atan2(-m[9],Math.hypot(m[8],m[10])),roll=Math.atan2(r.y-l.y,r.x-l.x);if(!baseline)baseline=[yaw,pitch,roll];const clamp=v=>Math.max(-1,Math.min(1,v));x=.85*x+.15*clamp((yaw-baseline[0])*4);y=.85*y+.15*clamp((pitch-baseline[1])*4);sand.style.translate=(-x*18)+'px '+(y*14)+'px';const delta=Math.atan2(Math.sin(roll-baseline[2]),Math.cos(roll-baseline[2]));const target=Math.sign(delta)*Math.min(1,Math.max(0,(Math.abs(delta)-.07)/.35));faceFlow.roll=.72*faceFlow.roll+.28*target;faceFlow.x=x;faceFlow.y=y;}else{x*=.85;y*=.85;faceFlow.roll*=.8;faceFlow.x=x;faceFlow.y=y;sand.style.translate=(-x*18)+'px '+(y*14)+'px'}}}catch{status.textContent='Suivi facial interrompu.';stopFace();return}await new Promise(r=>setTimeout(r,65))}}
+ async function track(id){while(id===token&&stream){try{if(video.readyState>=2){const f=detector.detectForVideo(video,performance.now());const m=f.facialTransformationMatrixes?.[0]?.data;const l=f.faceLandmarks?.[0]?.[33],r=f.faceLandmarks?.[0]?.[263];if(m&&l&&r){const yaw=Math.atan2(m[8],m[10]),pitch=Math.atan2(-m[9],Math.hypot(m[8],m[10])),roll=Math.atan2(r.y-l.y,r.x-l.x);if(!baseline)baseline=[yaw,pitch,roll];const clamp=v=>Math.max(-1,Math.min(1,v));x=.85*x+.15*clamp((yaw-baseline[0])*4);y=.85*y+.15*clamp((pitch-baseline[1])*4);sand.style.translate=(-x*18)+'px '+(y*14)+'px';const delta=Math.atan2(Math.sin(roll-baseline[2]),Math.cos(roll-baseline[2]));const target=Math.sign(delta)*Math.min(1,Math.max(0,(Math.abs(delta)-.035)/.19));faceFlow.roll=.72*faceFlow.roll+.28*target;faceFlow.x=x;faceFlow.y=y;}else{x*=.85;y*=.85;faceFlow.roll*=.8;faceFlow.x=x;faceFlow.y=y;sand.style.translate=(-x*18)+'px '+(y*14)+'px'}}}catch{status.textContent='Suivi facial interrompu.';stopFace();return}await new Promise(r=>setTimeout(r,65))}}
  btn.onclick=async()=>{if(stream||btn.getAttribute('aria-pressed')==='true'){stopFace();return}if(reduced.matches||!navigator.mediaDevices?.getUserMedia){status.textContent='Suivi facial natif indisponible sur cet appareil.';return}const id=++token;btn.setAttribute('aria-pressed','true');try{const cam=await navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:320},height:{ideal:240}},audio:false});if(id!==token||document.hidden){cam.getTracks().forEach(t=>t.stop());return}stream=cam;video.srcObject=cam;await video.play();if(id!==token)return;const vision=await import('https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@1.3.0/+esm');const base='https://benoitlub.github.io/sub-rosa/';const files=await vision.FilesetResolver.forVisionTasks(base+'mediapipe/wasm',false);const opts={baseOptions:{modelAssetPath:base+'models/face_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numFaces:1,outputFacialTransformationMatrixes:true};let model;try{model=await vision.FaceLandmarker.createFromOptions(files,opts)}catch{model=await vision.FaceLandmarker.createFromOptions(files,{...opts,baseOptions:{...opts.baseOptions,delegate:'CPU'}})}if(id!==token){model.close();return}detector=model;btn.textContent='Parallaxe visage : arrêter';status.textContent='Caméra locale active. Incline doucement la tête.';track(id)}catch{stopFace();status.textContent='Caméra indisponible ou refusée.'}};
  // Release camera when leaving the page or closing immersion; restart only with prior permission.
  const autoFace=async(first=false)=>{if(stream||btn.getAttribute('aria-pressed')==='true'||document.hidden||reduced.matches)return; if(!first){try{if((await navigator.permissions.query({name:'camera'})).state!=='granted')return}catch{return}}btn.onclick()};
