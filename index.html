@@ -1269,6 +1269,7 @@ function readNotes(storage){
  return Array.isArray(list)?list.filter(isNote).sort((a,b)=>b.at-a.at).slice(0,MAX_NOTES):[]
 }
 
+const faceFlow={x:0,y:0,roll:0};
 function createSand(canvas,space){
  const ctx=canvas.getContext('2d'), {sin,cos,PI,abs,pow}=Math,tau=2*PI;
  const less=matchMedia('(prefers-reduced-motion: reduce)');
@@ -2328,7 +2329,6 @@ class HapticChannel {
 
 return HapticChannel;
 })();
-const faceFlow={x:0,y:0,roll:0};
 const LivingGlyph = (()=>{
 // Transparent canvas layer: existing artwork supplies normalized glyph targets.
 const clamp=x=>Math.max(0,Math.min(1,x));
