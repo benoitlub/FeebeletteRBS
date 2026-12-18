@@ -955,6 +955,18 @@ class Instrument{
     const trim=ctx.createGain();trim.gain.value=.29;
     merger.disconnect();merger.connect(trim);trim.connect(gain)
    }
+   // Quiet evolving harmonic bed, only for the free frequency sessions.
+   if(!theta&&!SOUNDS[key].group){
+    const fundamental=frequencies[0];
+    const pad=ctx.createGain();pad.gain.value=.12;pad.connect(gain);
+    const filter=ctx.createBiquadFilter();filter.type='lowpass';filter.frequency.value=Math.min(2200,Math.max(350,fundamental*3));filter.Q.value=.35;filter.connect(pad);
+    const lfo=ctx.createOscillator(),depth=ctx.createGain();lfo.frequency.value=.035;depth.gain.value=Math.min(350,fundamental*.5);lfo.connect(depth);depth.connect(filter.frequency);register(lfo);
+    [0.5,1.5,2,3].forEach((ratio,i)=>{
+     const osc=ctx.createOscillator(),amp=ctx.createGain(),pan=ctx.createStereoPanner();
+     osc.type='sine';osc.frequency.value=fundamental*ratio;osc.detune.value=[0,-3,3,0][i];amp.gain.value=[.36,.23,.18,.08][i];pan.pan.value=[0,-.55,.55,0][i];osc.connect(amp);amp.connect(pan);pan.connect(filter);register(osc);
+     const wave=ctx.createOscillator(),amount=ctx.createGain();wave.frequency.value=[.043,.071,.029,.053][i];amount.gain.value=amp.gain.value*.35;wave.connect(amount);amount.connect(amp.gain);register(wave);
+    });
+   }
    frequencies.forEach((hz,ch)=>{
     const node=ctx.createOscillator();node.type='sine';node.frequency.value=hz;
     node.connect(merger,0,ch);register(node)
