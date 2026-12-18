@@ -1,0 +1,48 @@
+<dialog id="harmony" class="feel" aria-labelledby="hTitle">
+<button class="close icon" aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
+<h2 id="hTitle">Mon harmonie</h2>
+<div id="prelude">
+<div class="miniNav"><button id="nowTab" aria-pressed="true">Mon état</button><button id="pastTab" aria-pressed="false">Mes repères</button></div>
+<p class="intro">Comment te sens-tu maintenant ?</p>
+</div>
+<p id="afterIntro" hidden></p>
+<div id="senses">
+<div id="levels"></div>
+<div id="checkIn">
+<div id="proposal" aria-live="polite">
+<p id="comparison"></p>
+<div id="plan" hidden><div id="suggestLabel"></div><strong id="suggestion"></strong><p id="reason"></p></div>
+</div>
+<button id="prepare" class="primary" disabled>Préparer ma séance</button>
+<button id="keepChoice" class="secondary" hidden>Suivre mon choix initial</button>
+<button id="anchor" class="textAction" disabled><svg><use href="#i-star"/></svg>Je suis bien ainsi. Garder ce repère</button>
+<button id="disarm" class="linkAction" hidden>Annuler le suivi de cette séance</button>
+<p class="footnote" id="privacy"></p>
+</div>
+<div id="checkOut" hidden>
+<fieldset id="outcomes"><legend>Par rapport à ton équilibre, tu te sens…</legend>
+<div class="outcomes">
+<button data-result="home" aria-pressed="false">En harmonie</button><button data-result="near" aria-pressed="false">Plus proche</button>
+<button data-result="same" aria-pressed="false">Comme avant</button><button data-result="away" aria-pressed="false">Plus loin</button>
+</div></fieldset>
+<p class="footnote" id="afterHelp"></p>
+<button id="remember" class="primary" disabled>Garder mon ressenti</button>
+<button class="linkAction" id="noThanks">Passer sans enregistrer</button>
+</div>
+</div>
+<div id="history" hidden>
+<p id="pastIntro" role="status"></p>
+<div id="mapWrap">
+<div class="matrix">
+<div class="axisY">Tension</div>
+<div class="gridMap" role="img"></div>
+<div class="axisX">Énergie</div>
+</div>
+<div class="mapInfo"><span id="mapCount"></span><p id="mapText"></p><span class="key"><i></i>Repère déclaré</span><span class="key zone"><i></i>État voisin</span></div>
+</div>
+<p id="historyNote" class="footnote"></p>
+<div id="timeline"></div>
+<button id="wipe" class="linkAction">Effacer mon historique</button>
+<div id="confirmWipe" hidden><p>Effacer ces ressentis et les suggestions apprises ? Tes partitions resteront disponibles.</p><div class="split"><button id="cancelWipe" class="secondary">Annuler</button><button id="yesWipe" class="secondary">Tout effacer</button></div></div>
+</div>
+</dialog>
