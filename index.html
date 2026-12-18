@@ -1488,15 +1488,15 @@ function createSand(canvas,space){
   flow+=((less.matches?0:faceFlow.roll)-flow)*.065;
   const pitchDive=Math.max(0,(faceFlow.y-.18)/.82);const diveTarget=less.matches?0:pitchDive*(1-Math.min(1,faceFlow.brow*3));dive+=(diveTarget-dive)*.055;
   eyeX+=(Math.max(-1,Math.min(1,-faceFlow.x*.95+faceFlow.gazeX*.65))-eyeX)*.09;eyeY+=(Math.max(-1,Math.min(1,faceFlow.y*.85+faceFlow.gazeY*.55))-eyeY)*.09;
-  browSize+=(faceFlow.brow-browSize)*.07;const vortexZone=.38+.25*browSize;
-  jawSpin+=((less.matches?0:faceFlow.jaw)-jawSpin)*.055;if(Math.abs(flow)>.08)spinDir=Math.sign(flow);jawPhase=(jawPhase+jawSpin*.009)%(2*PI);const spread=Math.max(Math.abs(flow),jawSpin*.42),dir=Math.abs(flow)>.08?Math.sign(flow):spinDir,cloud=Math.max(spread,dive);
+  browSize+=(faceFlow.brow-browSize)*.07;const vortexZone=.38+.25*Math.max(browSize,jawSpin)+.09*Math.min(browSize,jawSpin);
+  jawSpin+=((less.matches?0:faceFlow.jaw)-jawSpin)*.055;if(Math.abs(flow)>.08)spinDir=Math.sign(flow);jawPhase=(jawPhase+jawSpin*(.009+.028*jawSpin))%(2*PI);const spread=Math.max(Math.abs(flow),jawSpin*.72),dir=Math.abs(flow)>.08?Math.sign(flow):spinDir,cloud=Math.max(spread,dive);
   ctx.globalAlpha=step*(1-Math.min(1,dive*1.5));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
   if(spread>.012&&dive<.95){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=Math.min(.92,spread*1.6)*(1-dive);const mask=ctx.createRadialGradient(eyeX*r,eyeY*r,0,eyeX*r,eyeY*r,r*vortexZone);mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.45,'rgba(0,0,0,.8)');mask.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=mask;ctx.fillRect((eyeX-vortexZone)*r,(eyeY-vortexZone)*r,2*vortexZone*r,2*vortexZone*r);ctx.restore();}
   if(cloud>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));
     const cx=eyeX,cy=eyeY;
     const px=p.x-cx,py=p.y-cy,dist=Math.hypot(px,py);
     const zone=vortexZone;const q=Math.max(0,1-dist/zone);const influence=q*q*(3-2*q);if(influence<.001&&dive<.012)continue;const orbit=.35+1.65*q;
-    const angle=-dir*spread*influence*(.65+.65*d+.20*sin(t*.35*orbit+p.a))*orbit-dir*jawSpin*influence*.48*sin(jawPhase+p.a*.15);
+    const angle=-dir*spread*influence*(.65+.65*d+.20*sin(t*.35*orbit+p.a))*orbit-dir*jawSpin*influence*(.48+.65*jawSpin)*sin(jawPhase+p.a*.15);
     const ca=cos(angle),sa=sin(angle);
     const stretch=1+spread*influence*(.06+.16*d);
     const wind=-dir*spread*influence*(.05+.12*d);
