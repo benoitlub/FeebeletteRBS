@@ -1277,7 +1277,7 @@ function createSand(canvas,space){
  let seed=3814;
  function rand(){seed=(Math.imul(seed,1664525)+1013904223)>>>0;return seed/4294967296}
  const gauss=()=>1.68*(rand()+rand()+rand()+rand()-2);
- let grainMap=new WeakMap(),flow=0;let w,h,r,dpr,outer,lines,fig,old,which='djed',change=-1e5,last=-1e5;
+ let grainMap=new WeakMap(),flow=0,dive=0;let w,h,r,dpr,outer,lines,fig,old,which='djed',change=-1e5,last=-1e5;
  function layer(width,height,paint){
   const el=document.createElement('canvas');el.width=Math.round(width*dpr);el.height=Math.round(height*dpr);
   const c=el.getContext('2d');c.scale(dpr,dpr);c.translate(width/2,height/2);
@@ -1474,9 +1474,10 @@ function createSand(canvas,space){
   }else old=null;
   ctx.globalAlpha=step;ctx.rotate(-.27*(1-step));
   flow+=((less.matches?0:faceFlow.roll)-flow)*.065;
-  const spread=Math.abs(flow),dir=Math.sign(flow);
-  ctx.globalAlpha=step*(1-Math.min(.85,spread*1.25));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
-  if(spread>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));
+  dive+=((less.matches?0:Math.max(0,faceFlow.y))-dive)*.055;
+  const spread=Math.abs(flow),dir=Math.sign(flow),cloud=Math.max(spread,dive);
+  ctx.globalAlpha=step*(1-Math.min(1,Math.max(spread*1.25,dive*1.5)));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  if(cloud>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));
     const cx=-faceFlow.x*.42,cy=faceFlow.y*.35;
     const px=p.x-cx,py=p.y-cy,dist=Math.hypot(px,py);
     const influence=.32+.68*Math.exp(-dist*dist*.85);
@@ -1486,9 +1487,10 @@ function createSand(canvas,space){
     const wind=-dir*spread*(.05+.12*d);
     let nx=cx+(px*ca-py*sa)*stretch+wind+spread*.05*sin(t*.4+p.a);
     let ny=cy+(px*sa+py*ca)*stretch+spread*.06*cos(t*.35+p.a);
-    const limit=Math.min(w,h)/(2*r*1.04)*.94;const radius=Math.hypot(nx,ny);if(radius>limit){nx*=limit/radius;ny*=limit/radius;}
+    const zoom=1+dive*(.55+2.6*d);nx*=zoom;ny*=zoom;
+    const limit=Math.min(w,h)/(2*r*1.04)*.94;const radius=Math.hypot(nx,ny);if(radius>limit){if(dive>.15)continue;nx*=limit/radius;ny*=limit/radius;}
     const dx=(nx-p.x)*r,dy=(ny-p.y)*r;
-    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,spread*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45);ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.035,y-dy*.035);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
+    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,cloud*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45*(1+dive*2.8*d));ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.035,y-dy*.035);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;
   if(!less.matches){
    const scatter=sin(step*PI)+energy*.12;
