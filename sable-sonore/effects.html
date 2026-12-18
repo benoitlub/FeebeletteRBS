@@ -1,0 +1,39 @@
+<dialog id="effects" aria-labelledby="effectTitle">
+  <button class="close icon" aria-label="Fermer les effets"><svg><use href="#i-x"/></svg></button>
+  <div id="effectOptions">
+    <h2 id="effectTitle">Effets de séance</h2>
+    <div class="effectBlock">
+      <h3><svg><use href="#i-ra"/></svg>Pourtour lumineux</h3>
+      <p id="edgeHint"></p>
+      <div id="edgeChoices" role="group" aria-label="Oscillation du pourtour">
+        <button data-depth="fixed" aria-pressed="false">Fixe</button>
+        <button data-depth="soft" aria-pressed="false">Douce</button>
+        <button data-depth="wide" aria-pressed="true">Ample</button>
+      </div>
+    </div>
+    <div class="effectBlock">
+      <div class="senseLine">
+        <h3 id="handLabel"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M1 10v4M20 8v8M23 10v4"/></svg>Vibrations</h3>
+        <button id="handOn" role="switch" aria-checked="false" aria-labelledby="handLabel"><span class="switch"></span></button>
+      </div>
+      <p id="handHint" role="status"></p>
+      <button class="senseLink" id="tryHand">Essayer le motif</button>
+    </div>
+    <div class="effectBlock">
+      <h3><svg viewBox="0 0 24 24"><path d="M8 21h8l-1-8 4-5H5l4 5zM12 1v3M5 2l2 3M19 2l-2 3"/></svg>Flash arrière</h3>
+      <p id="lampHint" role="status"></p>
+      <button class="senseLink" id="prepareLamp">Préparer le phare <span aria-hidden="true">→</span></button>
+    </div>
+    <button class="primary" id="effectsDone">Retour à la séance</button>
+  </div>
+  <div id="lampWarning" hidden>
+    <h2 id="lampTitle" tabindex="-1">Le Phare de Rotas</h2>
+    <p>La lampe arrière éclaire un mur pendant 10 secondes, puis reste éteinte au moins 20 secondes. Six allumages au maximum, sans rafale.</p>
+    <p class="lampRisk">Les changements de lumière peuvent déclencher une crise chez les personnes photosensibles, même les yeux fermés. En cas d’épilepsie, de sensibilité à la lumière, de migraine visuelle ou de doute, garde le flash éteint.</p>
+    <p>Reste dans une pièce éclairée. Évite les miroirs et les visages. Au moindre inconfort, arrête la séance.</p>
+    <p>La torche nécessite l’accès à la caméra arrière. Aucune image n’est affichée, enregistrée ou envoyée. La pause et la sortie de l’immersion coupent le phare.</p>
+    <label class="lampConsent"><input id="wallOK" type="checkbox" autocomplete="off"><span>J’ai lu la mise en garde et je dirige la LED vers un mur mat, loin des yeux et des autres personnes.</span></label>
+    <button class="primary" id="startLamp" disabled>Autoriser la caméra et lancer</button>
+    <button class="senseLink" id="backEffects">Retour sans flash</button>
+  </div>
+</dialog>

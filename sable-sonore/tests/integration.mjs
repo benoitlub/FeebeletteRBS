@@ -14,12 +14,23 @@ assert.equal(INTRO.length,4);
 assert.equal(typeof SableSession,'function');
 assert.equal(typeof mountV2,'function');
 
+function idsForEffects(page){
+  return ['effects','wallOK','startLamp','handOn','tryHand','edgeChoices'].every(id=>page.includes('id="'+id+'"'));
+}
 for (const page of [original, integrated]) {
   const script = page.match(/<script>([\s\S]*?)<\/script>/);
   assert.ok(script);
   new Script(script[1]); // Parse the full offline script, including stitched modules.
   assert.doesNotMatch(page, /<(?:script|img|audio|video|source|iframe)\b[^>]*\bsrc\s*=|<link\b[^>]*stylesheet/i);
-  assert.doesNotMatch(script[1], /getUserMedia|\bimport\s+(?:\{|\()/);
+  if(page===original)assert.doesNotMatch(script[1], /getUserMedia/);
+  else {
+    assert.equal((script[1].match(/getUserMedia\(/g)||[]).length,1);
+    assert.ok(script[1].includes("facingMode:{exact:'environment'}"));
+    assert.ok(script[1].includes("audio:false"));
+    assert.doesNotMatch(script[1],/MediaRecorder|ImageCapture|takePhoto\(/);
+    assert.ok(idsForEffects(page));
+  }
+  assert.doesNotMatch(script[1], /\bimport\s+(?:\{|\()/);
   for (const font of ['cormorant','dm']) {
     assert.ok(page.includes(read('src/'+font+'.woff').toString('base64')));
   }
@@ -47,7 +58,7 @@ assert.ok(integrated.includes('entrance=artwork.animate('));
 assert.ok(integrated.includes('#aurora.quiet .lightFoot'));
 assert.ok(!integrated.includes('if(aurora.open){paintLight(t,pattern,b);return}'));
 assert.ok(integrated.includes('const v2Frame = mountV2();'));
-for (const part of ['showIntro','HapticChannel','LivingGlyph','LiquidLight','EdgeLight']) {
+for (const part of ['showIntro','HapticChannel','LivingGlyph','LiquidLight','EdgeLight','RotasLamp','mountEffects']) {
   assert.ok(integrated.includes('const '+part+' = (()=>{'));
 }
 console.log('OK · Deux lecteurs autonomes, cinq micro-séances, dix configurations, SVG, polices et modules.');

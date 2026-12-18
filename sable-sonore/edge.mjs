@@ -122,35 +122,45 @@ export class EdgeLight {
       g.restore();
     }
   }
-  draw(t,breath,still) {
+  draw(t,breath,depth='wide') {
+    const still=depth==='fixed';
     const {ctx:g,w,h,depth:d}=this;
     if(!w||!h)return;
     const time=still?0:t;
-    if(this.last===time&&this.fixed===still)return;
-    this.last=time;this.fixed=still;
-    const b=still ? .5 : breath;
+    if(this.last===time&&this.mode===depth)return;
+    this.last=time;this.mode=depth;
+    const b=still ? .5 : depth==='soft' ? .26+.48*breath : breath;
+    // Keep individual stars visible even at the trough. Only the perimeter
+    // expands and contracts. Never oscillate at an audio carrier frequency.
+    this.canvas.style.opacity=String(.53+.47*b);
     g.clearRect(0,0,w,h);
     g.save();g.globalCompositeOperation='lighter';
-    g.globalAlpha=.76+b*.23;
+    g.globalAlpha=.7+b*.3;
     g.drawImage(this.dust,0,0,w,h);
     for(let side=0;side<4;side++){
       const {len,path}=this.sides[side];
       g.save();sideFrame(g,side,w,h);
       const direction=side%2?-1:1;
       const k=side*1.83;
+      // A soft second bank of colour travels inward as the sound swells.
+      const crest=d*(.26+.78*b);
+      for(let j=0;j<5;j++){
+        const u=(j+.5+.22*sin(k+j*3+time*.21))/5;
+        haze(g,len*u,-d*.04,len*.33,crest,(j+side)%3===1?sun:mint,.05+.34*b);
+      }
       for(let j=0;j<3;j++){
         // Slow outside flares and their thin reflected rays.
         const u=(j+.51+.38*sin(time*.18+k+j*2.7))/3;
-        const x=len*u, power=.46+.23*b+.18*sin(time*.64+j*2.1+k);
+        const x=len*u, power=.30+.53*b+.13*sin(time*.64+j*2.1+k);
         const col=(j+side)%3;
         haze(g,x,-3,d*1.15,d*.79,col===1?sun:mint,.28*power);
-        sparkle(g,this.sprites[col],x,-1.7,d*(.78+power*.78),power);
+        sparkle(g,this.sprites[col],x,-1.7,d*(.59+power*1.08),power);
         sparkle(g,this.sprites[col],x,2.4,d*.78,power*.76,true);
       }
       // A few hundred individual migrating specks on each edge.
       for(let j=0;j<len*.42;j++){
         const u=(j*.61803399+direction*time*(.007+(j%8)*.001)+1024)%1;
-        const x=u*len, y=path(u,.28*sin(time*.19+k))+d*.16*sin(47*j+time*.42)*cos(j*15.3);
+        const x=u*len, y=path(u,.28*sin(time*.19+k))*(.82+.6*b)+d*.16*sin(47*j+time*.42)*cos(j*15.3);
         const a=.5+.5*sin(j*4.74+time*(.54+.03*(j%12)));
         g.globalAlpha=.17+.78*a*a;g.fillStyle=j%6?pearl:mint;
         g.fillRect(x,y,.9+a,.6+a);

@@ -34,12 +34,20 @@ def render():
     subprocess.run([sys.executable, "build.py"], cwd=HERE, check=True)
     page = read("dist/index.html")
 
+    # Preserve the archived v3 reader, including its original help text.
+    a=page.index("<h3>Lueur</h3>")
+    b=page.index("<h3>Deux oreilles",a)
+    page=page[:a]+"""<h3>Lueur et effets</h3>
+<p>Ouvre Effets avant une séance ou touche les curseurs en haut à gauche pendant la lecture. Le pourtour suit la respiration guidée ou la vague propre à chaque son. Les vibrations sont actives sur les appareils compatibles. Tu peux les essayer et les couper dans Effets.</p>
+<p>Le Phare de Rotas est facultatif. Seul ce mode demande la caméra arrière pour éclairer un mur. Ne dirige jamais la LED vers les yeux. Arrête la séance au moindre inconfort.</p>
+"""+page[b:]
     # Fail loudly if the original player changes its initialization or frame loop.
     for marker, addition in [
-        ("</style>", read("v2.css") + "\n"),
+        ("</style>", read("v2.css") + "\n" + read("effects.css") + "\n"),
+        ('<dialog id="about"', read("effects.html") + "\n"),
         ("const coach=createCoach();", inline_channels() + "\nconst v2Frame = mountV2();\n"),
         ("if(second!==lastSecond){",
-         "v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);\n "),
+         "const lightLevel=v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);\n "),
         ("r=Math.min(box.height*.453,box.width*.439);",
          "if(!box.width||!box.height)return;\n  "),
     ]:
@@ -50,7 +58,7 @@ def render():
     old = "if(aurora.open){paintLight(t,pattern,b);return}"
     if page.count(old) != 1:
         raise ValueError("Check the Lueur drawing hook")
-    page = page.replace(old, "if(aurora.open)paintLight(t,pattern,b);")
+    page = page.replace(old, "if(aurora.open)paintLight(t,true,{scale:lightLevel});")
     return page.encode("utf-8")
 
 

@@ -376,8 +376,6 @@ body:has(#aurora[open]){overflow:hidden}
 #aurora.guided.quiet .lightCore{opacity:.83}
 #aurora :is(button:focus-visible, .lightFoot:has(:focus-visible)){opacity:1;scale:1}
 #aurora button:focus-visible{outline-color:var(--gold)}
-#about .v2Haptics{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
-#about .v2Haptics input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 dialog[aria-labelledby="sable-intro-title"] h2{margin:8px 0 16px}
 dialog[aria-labelledby="sable-intro-title"] button{min-height:44px}
 @media(min-aspect-ratio:3/4) {
@@ -413,6 +411,70 @@ dialog[aria-labelledby="sable-intro-title"] button{min-height:44px}
 @media (prefers-reduced-motion:reduce){
  #aurora *,#aurora.quiet *{transition:none!important;animation:none!important}
  #v2Waves,#v2Glyph{display:none}
+}
+
+/* A short route from the player, and the same controls inside the stage. */
+.artTools{align-items:center;flex-wrap:wrap}
+#openEffects,#lightEffects{border:1px solid #70d9c26b;color:#b5eee2;background:#0b3739a8}
+#openEffects{min-height:44px;padding:7px 15px;gap:7px;border-radius:26px;font-size:.95rem}
+#openEffects:hover,#lightEffects:hover{background:#1b4949}
+#lightEffects{position:absolute;z-index:5;left:max(28px,env(safe-area-inset-left));top:var(--safe-t);transition:opacity .32s ease}
+#aurora.quiet #lightEffects{opacity:.24;transition-duration:var(--fade)}
+#aurora #lightEffects:focus-visible{opacity:1}
+#lampOff,#lampNotice{position:absolute;z-index:6;left:50%;translate:-50% 0;top:var(--safe-t);border-radius:24px;
+  min-height:44px;padding:5px 13px;background:#08222bf7;color:#ffe4ae;border:1px solid #f6d69d96;font-size:.88rem}
+#lampOff{max-width:calc(100% - 150px);background:#f6d89f;color:#142327;font-weight:600}
+#lampNotice{top:calc(var(--safe-t) + 52px);width:min(82%,355px);padding:10px 15px;pointer-events:none}
+#aurora.hasLamp .lightTitle{display:none}
+#effects{padding:26px 26px 20px;width:min(430px,93vw);max-height:92dvh;overflow-y:auto;scrollbar-width:thin;
+ background:radial-gradient(ellipse at 6% 0%,#174346ae,transparent 58%),linear-gradient(145deg,#0e2c32,#051920);border-color:#8ac8bc5c}
+#effects .close{top:13px;right:13px}
+#effects h2{margin-bottom:18px;font-size:clamp(1.7rem,7.6vw,2.2rem)}
+#effects p{font-size:.91rem;line-height:1.42;margin:6px 0;color:#c1d9d4}
+#effects .effectBlock{border-top:1px solid #9ed5d32b;padding:12px 0 8px}
+#effects h3{display:flex;align-items:center;gap:10px;margin:0;font:1.07rem DM,system-ui;color:var(--gold)}
+#effects h3 svg{color:#8edecd;width:23px;height:23px}
+#edgeChoices{display:flex;border-radius:28px;background:#010f16a8;padding:3px;margin:12px 0 4px;box-shadow:inset 0 0 0 1px #8dcab838}
+#edgeChoices button{flex:1;min-height:44px;border-radius:25px;font-size:.93rem;color:#c3dfda}
+#edgeChoices button[aria-pressed=true]{color:#ffebbe;background:#194648;box-shadow:inset 0 0 0 1px #95d8c659}
+.senseLine{display:flex;align-items:center;justify-content:space-between;margin:-6px 0}
+#handOn{width:50px;height:44px}
+#handOn .switch{scale:1.16}
+#effects .senseLink{color:#9de8d9;font-size:.94rem;min-height:44px;text-decoration:underline;text-underline-offset:5px;text-decoration-color:#9de8d96e}
+#effects .senseLink:disabled{display:none}
+#effects .primary{min-height:49px;font-size:1rem;margin-top:3px}
+#effects .lampRisk{border-left:2px solid #e8c183;padding:5px 0 5px 12px;color:#ffe4b4;margin:13px 0}
+#effects #lampTitle{outline:none}
+#effects .lampConsent{display:flex;gap:12px;align-items:flex-start;font-size:.92rem;line-height:1.4;margin:15px 0;cursor:pointer}
+#effects #wallOK{width:22px;height:22px;margin-top:1px;flex:none;accent-color:var(--gold);cursor:pointer}
+#backEffects{width:100%;margin-top:5px}
+@media(max-width:965px){
+ .artTools{gap:6px}
+ .artTools #harmonyOpen,.artTools #glow,.artTools #openEffects{padding-inline:10px;gap:5px;font-size:.88rem}
+ .artTools #glow svg,.artTools #openEffects svg{width:19px}
+}
+@media(max-width:400px){
+ .artTools #harmonyOpen,.artTools #glow,.artTools #openEffects{padding-inline:9px;font-size:.85rem}
+ .artTools #harmonyOpen svg{display:none}
+ #effects{padding:22px 18px 15px}
+ #effects p{font-size:.87rem}
+}
+@media(max-width:355px){
+ .artTools #glow svg,.artTools #openEffects svg{display:none}
+ #lampOff{font-size:.79rem;padding:5px 8px}
+}
+@media(max-height:450px) and (orientation:landscape){
+ #lampOff{top:auto;bottom:15px;left:15%;max-width:26%;font-size:.76rem}
+ #lampNotice{top:10%;width:45%}
+}
+
+@media(max-height:700px){
+ #effects{padding-block:18px 14px}
+ #effects h2{margin-bottom:11px}
+ #effects .effectBlock{padding-block:8px 4px}
+ #effects p{margin-block:4px}
+ #edgeChoices{margin-block:8px 3px}
+ #effects .close{top:9px}
 }
 
 </style>
@@ -746,15 +808,55 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
 <div class="actions"><button id="lightPlay" class="primary"><svg><use href="#i-play"/></svg><span></span></button><button id="lightStop" class="icon" aria-label="Terminer la séance" hidden><svg><use href="#i-stop"/></svg></button></div>
 </div>
 </dialog>
+<dialog id="effects" aria-labelledby="effectTitle">
+  <button class="close icon" aria-label="Fermer les effets"><svg><use href="#i-x"/></svg></button>
+  <div id="effectOptions">
+    <h2 id="effectTitle">Effets de séance</h2>
+    <div class="effectBlock">
+      <h3><svg><use href="#i-ra"/></svg>Pourtour lumineux</h3>
+      <p id="edgeHint"></p>
+      <div id="edgeChoices" role="group" aria-label="Oscillation du pourtour">
+        <button data-depth="fixed" aria-pressed="false">Fixe</button>
+        <button data-depth="soft" aria-pressed="false">Douce</button>
+        <button data-depth="wide" aria-pressed="true">Ample</button>
+      </div>
+    </div>
+    <div class="effectBlock">
+      <div class="senseLine">
+        <h3 id="handLabel"><svg viewBox="0 0 24 24"><rect x="7" y="3" width="10" height="18" rx="2"/><path d="M4 8v8M1 10v4M20 8v8M23 10v4"/></svg>Vibrations</h3>
+        <button id="handOn" role="switch" aria-checked="false" aria-labelledby="handLabel"><span class="switch"></span></button>
+      </div>
+      <p id="handHint" role="status"></p>
+      <button class="senseLink" id="tryHand">Essayer le motif</button>
+    </div>
+    <div class="effectBlock">
+      <h3><svg viewBox="0 0 24 24"><path d="M8 21h8l-1-8 4-5H5l4 5zM12 1v3M5 2l2 3M19 2l-2 3"/></svg>Flash arrière</h3>
+      <p id="lampHint" role="status"></p>
+      <button class="senseLink" id="prepareLamp">Préparer le phare <span aria-hidden="true">→</span></button>
+    </div>
+    <button class="primary" id="effectsDone">Retour à la séance</button>
+  </div>
+  <div id="lampWarning" hidden>
+    <h2 id="lampTitle" tabindex="-1">Le Phare de Rotas</h2>
+    <p>La lampe arrière éclaire un mur pendant 10 secondes, puis reste éteinte au moins 20 secondes. Six allumages au maximum, sans rafale.</p>
+    <p class="lampRisk">Les changements de lumière peuvent déclencher une crise chez les personnes photosensibles, même les yeux fermés. En cas d’épilepsie, de sensibilité à la lumière, de migraine visuelle ou de doute, garde le flash éteint.</p>
+    <p>Reste dans une pièce éclairée. Évite les miroirs et les visages. Au moindre inconfort, arrête la séance.</p>
+    <p>La torche nécessite l’accès à la caméra arrière. Aucune image n’est affichée, enregistrée ou envoyée. La pause et la sortie de l’immersion coupent le phare.</p>
+    <label class="lampConsent"><input id="wallOK" type="checkbox" autocomplete="off"><span>J’ai lu la mise en garde et je dirige la LED vers un mur mat, loin des yeux et des autres personnes.</span></label>
+    <button class="primary" id="startLamp" disabled>Autoriser la caméra et lancer</button>
+    <button class="senseLink" id="backEffects">Retour sans flash</button>
+  </div>
+</dialog>
+
 <dialog id="about" aria-labelledby="aboutTitle">
 <button class="close icon" aria-label="Fermer"><svg><use href="#i-x"/></svg></button>
 <h2 id="aboutTitle">Sable sonore</h2>
 <p>Choisis un son, puis lance la séance. Tu peux changer de fréquence en cours d’écoute. Le parcours automatique consacre un tiers du temps à chaque son, de 108 à 190 puis 198 Hz.</p>
 <h3>Micro-séances</h3>
 <p>Le menu « Micro-séances » prépare une écoute sans la lancer. « L’étude » explique les paramètres d’origine et nos adaptations. Pour comparer deux variantes, garde la même durée et un volume confortable. Avant chaque essai, ouvre « Mon harmonie ». Les variantes ont chacune leur historique de résultats.</p>
-<h3>Lueur</h3>
-<p>Ouvre Lueur avant ou pendant l’écoute. La couleur suit le souffle guidé ou, en mode libre, une vague de 16 secondes. Avec la réduction des animations de ton appareil, la couleur reste fixe. Ferme Lueur pour retrouver le sable sans couper le son.</p>
-<p>Lueur utilise uniquement l’écran. Aucun flash, aucune caméra. C’est une ambiance visuelle, sans visée médicale. Garde le téléphone à distance de lecture et arrête si tu ressens un inconfort.</p>
+<h3>Lueur et effets</h3>
+<p>Ouvre Effets avant une séance ou touche les curseurs en haut à gauche pendant la lecture. Le pourtour suit la respiration guidée ou la vague propre à chaque son. Les vibrations sont actives sur les appareils compatibles. Tu peux les essayer et les couper dans Effets.</p>
+<p>Le Phare de Rotas est facultatif. Seul ce mode demande la caméra arrière pour éclairer un mur. Ne dirige jamais la LED vers les yeux. Arrête la séance au moindre inconfort.</p>
 <h3>Deux oreilles, deux sons</h3>
 <p>En binaural, utilise un casque stéréo. Dans le duo d’origine, l’oreille gauche reçoit 190 Hz et la droite 198 Hz. L’écart de 8 Hz n’est pas un son ajouté. Garde un volume confortable.</p>
 <h3>À ton rythme</h3>
@@ -1462,7 +1564,7 @@ function draw(ms){
   $('#hint').textContent=cfg.auto?'108, 190 puis 198 Hz · Durée égale pour chaque son.':tone.hint?tone.hint:key==='duo'?'Casque · Gauche 190 Hz, droite 198 Hz.':'Commence à faible volume.';
   lastTone=key;lastSecond=-1
  }
- v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);
+ const lightLevel=v2Frame(ms,t,cfg.duration,key,tone.icon,b,state);
  if(second!==lastSecond){
   let hz=tone.meta|| (key==='duo'?'190 + 198 Hz · Écart de 8 Hz':tone.freq[0]+' Hz · Son pur');
   let title=tone.label,detail=hz;
@@ -1488,7 +1590,7 @@ function draw(ms){
   }
   lastSecond=second
  }
- if(aurora.open)paintLight(t,pattern,b);
+ if(aurora.open)paintLight(t,true,{scale:lightLevel});
  paint(ms,key,pattern&&['playing','paused'].includes(state)?b.scale:.7,['playing','paused'].includes(state))
 }
 function frame(ms){draw(ms);requestAnimationFrame(frame)}
@@ -1915,23 +2017,282 @@ function showIntro({force=false}={}){
 
 return showIntro;
 })();
+const RotasLamp = (()=>{
+// Rotas uses the rear LED as a steady wall light. The screen's visual
+// oscillator never drives the hardware. No recording, video element or upload.
+const ON_MS=10000, DARK_MS=20000, LIMIT=6;
+function release(stream) {
+  if(!stream)return;
+  for(const tr of stream.getTracks()){
+    tr.onended=tr.onmute=null;
+    try{if(tr.getSettings?.().torch===true)tr.applyConstraints({advanced:[{torch:false}]}).catch(()=>{})}catch{}
+    try{tr.stop()}catch{}
+  }
+}
+class RotasLamp {
+  constructor(allowed,notify) {
+    this.allowed=allowed;this.notify=notify;
+    this.current=null;this.darkUntil=0;
+  }
+  get active(){return !!this.current}
+  get available(){
+    const policy=document.permissionsPolicy||document.featurePolicy;
+    return Boolean(window.isSecureContext && navigator.mediaDevices?.getUserMedia &&
+      policy?.allowsFeature?.('camera')!==false);
+  }
+  valid(s){
+    if(s!==this.current)return false;
+    if(document.hidden||!this.allowed()){this.stop();return false}
+    return true;
+  }
+  stop(message=''){
+    const s=this.current;
+    if(!s)return;
+    this.current=null;
+    clearTimeout(s.guard);clearTimeout(s.next);
+    if(s.lit)this.darkUntil=performance.now()+DARK_MS;
+    release(s.stream);
+    this.notify('',message);
+  }
+  async start(){
+    if(this.current||document.hidden||!this.allowed())return;
+    if(!this.available){this.notify('','Flash indisponible ici. Essaie un navigateur mobile en HTTPS.');return}
+    if(this.darkUntil>performance.now()){
+      this.notify('','Phare au repos. Réessaie dans '+Math.ceil((this.darkUntil-performance.now())/1000)+' s.');return;
+    }
+    const s=this.current={count:0,lit:false};
+    this.notify('Annuler le phare','');
+    s.guard=setTimeout(()=>{if(this.current===s)this.stop('Délai de caméra dépassé. Phare arrêté.')},30000);
+    try{
+      const stream=await navigator.mediaDevices.getUserMedia({
+        video:{facingMode:{exact:'environment'},width:{ideal:320},height:{ideal:240}},audio:false
+      });
+      if(!this.valid(s)){release(stream);return}
+      s.stream=stream;
+      clearTimeout(s.guard);
+      const tr=s.track=stream.getVideoTracks()[0];
+      const cap=tr?.getCapabilities?.().torch;
+      const usable=cap===true||(Array.isArray(cap)&&cap.includes(true)&&cap.includes(false));
+      if(!usable || tr.getSettings().torch===true || tr.muted || tr.readyState!=='live' ||
+         (tr.getSettings().facingMode && tr.getSettings().facingMode!=='environment')){
+        this.stop('Flash arrière incompatible. La caméra est libérée.');return
+      }
+      tr.onended=tr.onmute=()=>{if(this.current===s)this.stop('Caméra interrompue. Phare arrêté.')};
+      await this.switchLight(s,true);
+    }catch(error){
+      if(this.current===s)this.stop(error?.name==='NotAllowedError'?'Caméra refusée. La séance continue sans flash.':'Flash arrière indisponible. La séance continue.');
+    }
+  }
+  async switchLight(s,on){
+    if(!this.valid(s))return;
+    if(on&&this.darkUntil>performance.now()){
+      s.next=setTimeout(()=>this.switchLight(s,true),Math.ceil(this.darkUntil-performance.now()));
+      return;
+    }
+    // A timeout or an unconfirmed setting releases the camera. Never retry a missed cue.
+    s.guard=setTimeout(()=>{if(this.current===s)this.stop('Torche sans réponse. Phare arrêté.')},1800);
+    if(on)s.lit=true;
+    try{
+      await s.track.applyConstraints({advanced:[{torch:on}]});
+      if(!this.valid(s))return;
+      clearTimeout(s.guard);
+      if(s.track.getSettings().torch!==on)throw new Error('Unconfirmed torch');
+      if(on){
+        s.count++;
+        this.notify('Éteindre · '+s.count+'/'+LIMIT,'');
+        s.next=setTimeout(()=>this.switchLight(s,false),ON_MS);
+      }else{
+        s.lit=false;this.darkUntil=performance.now()+DARK_MS;
+        if(s.count===LIMIT){this.stop('Phare terminé. Caméra libérée.');return}
+        this.notify('Arrêter le phare','');
+        s.next=setTimeout(()=>this.switchLight(s,true),DARK_MS);
+      }
+    }catch{
+      if(this.current===s)this.stop('Commande de la torche non confirmée. Phare arrêté.');
+    }
+  }
+}
+
+return RotasLamp;
+})();
+const mountEffects = (()=>{
+function mountEffects({pulses, Lamp, view, reduced, wake, refresh}){
+  const el=id=>document.getElementById(id);
+  const panel=el('effects'), choices=[...panel.querySelectorAll('[data-depth]')];
+  const icon='<svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 7h3m5 0h10M3 17h10m5 0h3"/><circle cx="8.5" cy="7" r="2.5"/><circle cx="15.5" cy="17" r="2.5"/></svg>';
+  el('glow').insertAdjacentHTML('afterend','<button id="openEffects" aria-haspopup="dialog">'+icon+'Effets</button>');
+  view.insertAdjacentHTML('beforeend','<button class="icon" id="lightEffects" aria-label="Effets de séance" title="Effets de séance" aria-haspopup="dialog">'+icon+'</button><button id="lampOff" hidden></button><div id="lampNotice" role="status" hidden></div>');
+  const load=(key,fallback)=>{try{return localStorage.getItem('sable.'+key)||fallback}catch{return fallback}};
+  const save=(key,value)=>{try{localStorage.setItem('sable.'+key,value)}catch{}};
+  const off=el('lampOff'), notice=el('lampNotice'), hand=el('handOn');
+  let depth=load('edge','wide'), vibrate=pulses.supported && load('hand','on')==='on';
+  if(!choices.some(b=>b.dataset.depth===depth))depth='wide';
+  let key='djed', period=0, state='idle', armed=false, ticking=false, timer, lampMessage='', failed=false;
+  const lamp=new Lamp(()=>state==='playing'&&view.open&&!panel.open,(label,message)=>{
+    clearTimeout(timer);
+    off.hidden=!label;
+    off.textContent=label;
+    view.classList.toggle('hasLamp',!!label);
+    lampMessage=message;
+    notice.hidden=!message;
+    notice.textContent=message;
+    if(message)timer=setTimeout(()=>{notice.hidden=true},6500);
+    wake();
+  });
+  const lampInfo=()=>lamp.available?
+    'Le Phare de Rotas éclaire un mur par plages de 10 s, avec ton accord.':
+    'Torche indisponible ici. Ouvre la version HTTPS dans un navigateur mobile compatible.';
+  function handStatus(){
+    hand.disabled=!pulses.supported;
+    hand.setAttribute('aria-checked',String(vibrate));
+    el('tryHand').disabled=!pulses.supported;
+    el('handHint').textContent=!pulses.supported?'Ce navigateur ne propose pas de vibrations.':
+      failed?'Vibration refusée par le navigateur. Vérifie les réglages de ton appareil.':
+      vibrate?'Chaque son a son motif, calé sur le souffle ou la vague.':'Les vibrations sont désactivées.';
+  }
+  function showDepth(){
+    for(const btn of choices){
+      btn.disabled=reduced.matches;
+      btn.setAttribute('aria-pressed',String(btn.dataset.depth===(reduced.matches?'fixed':depth)));
+    }
+    el('edgeHint').textContent=reduced.matches?'L’appareil demande de réduire les animations. Le pourtour reste fixe.':
+      depth==='fixed'?'Le pourtour reste immobile.':period?'Une vague de lumière toutes les '+String(period).replace('.',',')+' s.':
+      'La lumière monte à l’inspiration et redescend à l’expiration.';
+  }
+  function clearConsent(){
+    el('wallOK').checked=false;
+    el('startLamp').disabled=true;
+  }
+  function options(){
+    clearConsent();
+    panel.setAttribute('aria-labelledby','effectTitle');
+    el('lampWarning').hidden=true;
+    el('effectOptions').hidden=false;
+    el('prepareLamp').disabled=!lamp.available;
+    el('lampHint').textContent=lampMessage||lampInfo();
+    handStatus();showDepth();
+    panel.scrollTop=0;
+  }
+  function disarm(message=''){
+    armed=false;
+    lamp.stop(message);
+  }
+  function open(){
+    disarm('Phare arrêté à l’ouverture des réglages.');
+    options();
+    panel.showModal();
+    panel.scrollTop=0;
+  }
+  off.onclick=()=>disarm('Phare arrêté.');
+  el('openEffects').onclick=el('lightEffects').onclick=open;
+  el('effectsDone').onclick=()=>panel.close();
+  panel.addEventListener('close',()=>{clearConsent();wake()});
+  for(const btn of choices)btn.onclick=()=>{
+    depth=btn.dataset.depth;save('edge',depth);showDepth();refresh();
+  };
+  reduced.addEventListener('change',showDepth);
+  hand.onclick=()=>{
+    vibrate=!vibrate;save('hand',vibrate?'on':'off');failed=false;
+    pulses.stop();ticking=false;handStatus();
+  };
+  el('tryHand').onclick=()=>{
+    failed=!pulses.play(key,true); handStatus();
+    if(!failed)el('handHint').textContent='Motif demandé. Si tu ne sens rien, vérifie les vibrations du téléphone.';
+  };
+  el('prepareLamp').onclick=()=>{
+    clearConsent();
+    el('effectOptions').hidden=true;
+    el('lampWarning').hidden=false;
+    panel.setAttribute('aria-labelledby','lampTitle');
+    el('startLamp').textContent=state==='playing'?'Autoriser la caméra et allumer':'Autoriser la caméra et lancer';
+    el('lampTitle').focus();panel.scrollTop=0;
+  };
+  el('wallOK').onchange=()=>{el('startLamp').disabled=!el('wallOK').checked};
+  el('backEffects').onclick=()=>{options();el('prepareLamp').focus()};
+  el('startLamp').onclick=()=>{
+    if(!panel.open||el('lampWarning').hidden||!el('wallOK').checked||document.hidden)return;
+    clearConsent();panel.close();
+    if(!view.open)el('glow').click();
+    if(!view.open)return;
+    if(state==='playing')lamp.start();
+    else if(state!=='starting'){armed=true;el('play').click()}
+  };
+  view.addEventListener('close',()=>{if(!view.open)disarm()});
+  function suspend(){
+    disarm();pulses.stop();ticking=false;
+    if(panel.open){clearConsent();panel.close()}
+  }
+  document.addEventListener('visibilitychange',()=>{if(document.hidden)suspend()});
+  window.addEventListener('pagehide',suspend);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')disarm()});
+  return {
+    get depth(){return reduced.matches?'fixed':depth},
+    update(t,duration,tone,breath,next){
+      const ended=state==='playing'&&(next==='idle'||next==='done');
+      state=next;key=tone;
+      const cue=pulses.phase(key,breath,t);
+      period=cue.period;
+      const active=state==='playing'&&!document.hidden;
+      if(ended&&panel.open)panel.close();
+      if(!view.open||document.hidden||(!active&&state!=='starting'))disarm();
+      if(armed&&active){armed=false;lamp.start()}
+      const play=active&&vibrate&&!failed&&duration-t>.5;
+      if(play&&!ticking)pulses.start({enabled:true});
+      if(!play&&ticking)pulses.stop();
+      ticking=play;
+      if(play&&!cue.hold&&pulses.update({key,elapsed:t,inhaling:cue.up,remaining:duration-t})===false){
+        failed=true;handStatus();
+      }
+      return cue.level;
+    }
+  };
+}
+
+return mountEffects;
+})();
 const HapticChannel = (()=>{
-// Optional Web Vibration API channel. No claim of frequency/amplitude control.
+// The audio clock drives the same slow cue for the light and for the hand.
+// Patterns alternate durations of vibration and silence in milliseconds.
+const cues={
+  bowl:  [10, [60,85,24],       [25]],
+  hum:   [10, [35,90,35],       [65]],
+  rose:  [12, [22,70,34],       [40,82,20]],
+  spring:[16, [23,100,16,75,22],[38]],
+  piano: [12.8,[28,110,28],     [48,110,20]],
+  sa:    [16, [28,75,20],       [40]],
+  djed:  [16, [34,80,34],       [58]],
+  ra:    [16, [20,65,20,65,20], [45]],
+  duo:   [16, [24,110,24],      [36,100,18]]
+};
+const family={air:'hum',bare:'rose',pink:'rose',water:'spring',keys:'piano'};
+const cue=key=>cues[family[key]||key]||cues.djed;
 class HapticChannel {
   constructor(){this.enabled=false;this.lastPhase=null;this.lastPulse=-Infinity;}
   get supported(){return typeof navigator!=='undefined'&&typeof navigator.vibrate==='function'}
+  phase(key,breath,t) {
+    const period=cue(key)[0];
+    if(breath.name)return {level:breath.scale,up:breath.name==='Inspire',hold:breath.name==='Pause douce',period:0};
+    const part=t%period/period;
+    return {level:.5-.5*Math.cos(part*Math.PI*2),up:part<.5,hold:false,period};
+  }
+  play(key,up){
+    if(!this.supported || document.hidden)return false;
+    try{return navigator.vibrate(cue(key)[up?1:2].slice())}catch{return false}
+  }
   start({enabled=false}={}){
     this.stop();this.enabled=Boolean(enabled)&&this.supported;
     return this.enabled;
   }
-  update({elapsed, inhaling, remaining}={}){
+  update({elapsed, inhaling, remaining, key='djed'}={}){
     if(!this.enabled||!this.supported||!Number.isFinite(elapsed)||typeof inhaling!=='boolean'||document.hidden)return;
     if(remaining<=.5){this.stop();return}
-    if(this.lastPhase===inhaling)return;
-    this.lastPhase=inhaling;
+    const phase=key+':'+inhaling;
+    if(this.lastPhase===phase)return;
+    this.lastPhase=phase;
     if(elapsed-this.lastPulse<1)return;
     this.lastPulse=elapsed;
-    try{if(!navigator.vibrate(inhaling?[35,90,35]:[65]))this.enabled=false}catch{this.enabled=false}
+    if(!this.play(key,inhaling)){this.enabled=false;return false}
+    return true;
   }
   stop(){
     this.enabled=false;this.lastPhase=null;this.lastPulse=-Infinity;
@@ -2111,35 +2472,45 @@ class EdgeLight {
       g.restore();
     }
   }
-  draw(t,breath,still) {
+  draw(t,breath,depth='wide') {
+    const still=depth==='fixed';
     const {ctx:g,w,h,depth:d}=this;
     if(!w||!h)return;
     const time=still?0:t;
-    if(this.last===time&&this.fixed===still)return;
-    this.last=time;this.fixed=still;
-    const b=still ? .5 : breath;
+    if(this.last===time&&this.mode===depth)return;
+    this.last=time;this.mode=depth;
+    const b=still ? .5 : depth==='soft' ? .26+.48*breath : breath;
+    // Keep individual stars visible even at the trough. Only the perimeter
+    // expands and contracts. Never oscillate at an audio carrier frequency.
+    this.canvas.style.opacity=String(.53+.47*b);
     g.clearRect(0,0,w,h);
     g.save();g.globalCompositeOperation='lighter';
-    g.globalAlpha=.76+b*.23;
+    g.globalAlpha=.7+b*.3;
     g.drawImage(this.dust,0,0,w,h);
     for(let side=0;side<4;side++){
       const {len,path}=this.sides[side];
       g.save();sideFrame(g,side,w,h);
       const direction=side%2?-1:1;
       const k=side*1.83;
+      // A soft second bank of colour travels inward as the sound swells.
+      const crest=d*(.26+.78*b);
+      for(let j=0;j<5;j++){
+        const u=(j+.5+.22*sin(k+j*3+time*.21))/5;
+        haze(g,len*u,-d*.04,len*.33,crest,(j+side)%3===1?sun:mint,.05+.34*b);
+      }
       for(let j=0;j<3;j++){
         // Slow outside flares and their thin reflected rays.
         const u=(j+.51+.38*sin(time*.18+k+j*2.7))/3;
-        const x=len*u, power=.46+.23*b+.18*sin(time*.64+j*2.1+k);
+        const x=len*u, power=.30+.53*b+.13*sin(time*.64+j*2.1+k);
         const col=(j+side)%3;
         haze(g,x,-3,d*1.15,d*.79,col===1?sun:mint,.28*power);
-        sparkle(g,this.sprites[col],x,-1.7,d*(.78+power*.78),power);
+        sparkle(g,this.sprites[col],x,-1.7,d*(.59+power*1.08),power);
         sparkle(g,this.sprites[col],x,2.4,d*.78,power*.76,true);
       }
       // A few hundred individual migrating specks on each edge.
       for(let j=0;j<len*.42;j++){
         const u=(j*.61803399+direction*time*(.007+(j%8)*.001)+1024)%1;
-        const x=u*len, y=path(u,.28*sin(time*.19+k))+d*.16*sin(47*j+time*.42)*cos(j*15.3);
+        const x=u*len, y=path(u,.28*sin(time*.19+k))*(.82+.6*b)+d*.16*sin(47*j+time*.42)*cos(j*15.3);
         const a=.5+.5*sin(j*4.74+time*(.54+.03*(j%12)));
         g.globalAlpha=.17+.78*a*a;g.fillStyle=j%6?pearl:mint;
         g.fillRect(x,y,.9+a,.6+a);
@@ -2249,18 +2620,6 @@ function mountV2() {
   again.onclick = () => showIntro({force:true});
   document.querySelector('#aboutTitle').after(again);
 
-  const pulses = new HapticChannel();
-  const vibration = document.createElement('input');
-  vibration.type = 'checkbox';
-  vibration.autocomplete = 'off';
-  vibration.checked = false;
-  if (pulses.supported) {
-    const label = document.createElement('label');
-    label.className = 'v2Haptics';
-    label.append(vibration,'Vibrations du souffle guidé');
-    again.after(label);
-  }
-
   // A direct link to the collection must open one dialog only.
   window.addEventListener('DOMContentLoaded', () => {
     if (location.hash !== '#seances' && !document.querySelector('dialog[open]')) showIntro();
@@ -2288,13 +2647,15 @@ function mountV2() {
   help.textContent='La séance agrandit automatiquement le médaillon. Touche l’écran pour retrouver les commandes. La croix te ramène aux réglages sans couper le son. Lueur permet de revenir à la vue immersive.';
   document.querySelector('#about h3').before(help);
 
-  let running=false, quietAfter=0, wasGuided=false;
+  let running=false, quietAfter=0;
   let waves, glyph, edge, icon, last = null, lastAudio = -1, broken = false;
   let resizeNeeded=true;
   const wake = () => {
     quietAfter=performance.now()+3600;
     view.classList.remove('quiet');
   };
+  const effects=mountEffects({pulses:new HapticChannel(),Lamp:RotasLamp,view,reduced,wake,
+    refresh:()=>{last=null;wake()}});
   view.addEventListener('pointerdown',wake);
   view.addEventListener('keydown',wake);
   view.addEventListener('focusin',wake);
@@ -2333,7 +2694,7 @@ function mountV2() {
     resizeNeeded=true;
   }
 
-  function paint(ms,t,duration,shape,breath) {
+  function paint(ms,t,duration,shape,level) {
     if (!edge) {
       edge = new EdgeLight(makeLayer('v2Edge'));
       waves = new LiquidLight(makeLayer('v2Waves'),{grains:740});
@@ -2364,11 +2725,11 @@ function mountV2() {
     lastAudio=t;
     const frame={
       dt,
-      breath:breath.name?breath.scale:.5-.5*Math.cos(t*Math.PI/8),
+      breath:level,
       immersion:Math.min(1,t/4,Math.max(0,duration-t)/4)
     };
     timer.style.transform='scaleX('+Math.min(1,t/duration)+')';
-    edge.draw(t,frame.breath,reduced.matches);
+    edge.draw(t,level,effects.depth);
     if (!reduced.matches) {
       waves.draw(frame);
       glyph.draw(frame);
@@ -2378,13 +2739,7 @@ function mountV2() {
   return function update(ms,t,duration,key,toneIcon,breath,state) {
     const starting=state==='playing' && !running;
     running=state==='playing';
-    const guided=running && vibration.checked && Boolean(breath.name);
-    if (guided && !wasGuided) pulses.start({enabled:true});
-    if (guided && breath.name!=='Pause douce') {
-      pulses.update({elapsed:t,inhaling:breath.name==='Inspire',remaining:duration-t});
-    }
-    if (!guided && wasGuided) pulses.stop();
-    wasGuided=guided;
+    const level=effects.update(t,duration,key,breath,state);
     // Open only on playback transitions, so dismissing the dialog is persistent
     // while changing a sound, switching to the automatic path, or editing volume.
     if(starting && !view.open && !document.querySelector('dialog[open]'))view.showModal();
@@ -2397,14 +2752,15 @@ function mountV2() {
     view.classList.toggle('playing',running);
     view.classList.toggle('guided',Boolean(breath.name));
     view.classList.toggle('quiet',running && ms>=quietAfter);
-    if(broken)return;
+    if(broken)return level;
     try {
-      paint(ms,t,duration,toneIcon||key,breath);
+      paint(ms,t,duration,toneIcon||key,level);
     } catch (error) {
       broken=true;
       for(const layer of [waves,glyph,edge])layer?.canvas.remove();
       console.warn('Lueur · Effets supplémentaires indisponibles',error);
     }
+    return level;
   };
 }
 

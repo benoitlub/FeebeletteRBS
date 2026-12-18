@@ -1,6 +1,8 @@
 // The original instrument owns the clock, stereo mix and breath cycle.
 // Do not start a second SoundChannel or requestAnimationFrame loop.
 import { showIntro } from './intro.mjs';
+import { RotasLamp } from './phare.mjs';
+import { mountEffects } from './effects.mjs';
 import { HapticChannel } from './haptics.mjs';
 import { LivingGlyph } from './particles.mjs';
 import { EdgeLight } from './edge.mjs';
@@ -39,18 +41,6 @@ export function mountV2() {
   again.onclick = () => showIntro({force:true});
   document.querySelector('#aboutTitle').after(again);
 
-  const pulses = new HapticChannel();
-  const vibration = document.createElement('input');
-  vibration.type = 'checkbox';
-  vibration.autocomplete = 'off';
-  vibration.checked = false;
-  if (pulses.supported) {
-    const label = document.createElement('label');
-    label.className = 'v2Haptics';
-    label.append(vibration,'Vibrations du souffle guidé');
-    again.after(label);
-  }
-
   // A direct link to the collection must open one dialog only.
   window.addEventListener('DOMContentLoaded', () => {
     if (location.hash !== '#seances' && !document.querySelector('dialog[open]')) showIntro();
@@ -78,13 +68,15 @@ export function mountV2() {
   help.textContent='La séance agrandit automatiquement le médaillon. Touche l’écran pour retrouver les commandes. La croix te ramène aux réglages sans couper le son. Lueur permet de revenir à la vue immersive.';
   document.querySelector('#about h3').before(help);
 
-  let running=false, quietAfter=0, wasGuided=false;
+  let running=false, quietAfter=0;
   let waves, glyph, edge, icon, last = null, lastAudio = -1, broken = false;
   let resizeNeeded=true;
   const wake = () => {
     quietAfter=performance.now()+3600;
     view.classList.remove('quiet');
   };
+  const effects=mountEffects({pulses:new HapticChannel(),Lamp:RotasLamp,view,reduced,wake,
+    refresh:()=>{last=null;wake()}});
   view.addEventListener('pointerdown',wake);
   view.addEventListener('keydown',wake);
   view.addEventListener('focusin',wake);
@@ -123,7 +115,7 @@ export function mountV2() {
     resizeNeeded=true;
   }
 
-  function paint(ms,t,duration,shape,breath) {
+  function paint(ms,t,duration,shape,level) {
     if (!edge) {
       edge = new EdgeLight(makeLayer('v2Edge'));
       waves = new LiquidLight(makeLayer('v2Waves'),{grains:740});
@@ -154,11 +146,11 @@ export function mountV2() {
     lastAudio=t;
     const frame={
       dt,
-      breath:breath.name?breath.scale:.5-.5*Math.cos(t*Math.PI/8),
+      breath:level,
       immersion:Math.min(1,t/4,Math.max(0,duration-t)/4)
     };
     timer.style.transform='scaleX('+Math.min(1,t/duration)+')';
-    edge.draw(t,frame.breath,reduced.matches);
+    edge.draw(t,level,effects.depth);
     if (!reduced.matches) {
       waves.draw(frame);
       glyph.draw(frame);
@@ -168,13 +160,7 @@ export function mountV2() {
   return function update(ms,t,duration,key,toneIcon,breath,state) {
     const starting=state==='playing' && !running;
     running=state==='playing';
-    const guided=running && vibration.checked && Boolean(breath.name);
-    if (guided && !wasGuided) pulses.start({enabled:true});
-    if (guided && breath.name!=='Pause douce') {
-      pulses.update({elapsed:t,inhaling:breath.name==='Inspire',remaining:duration-t});
-    }
-    if (!guided && wasGuided) pulses.stop();
-    wasGuided=guided;
+    const level=effects.update(t,duration,key,breath,state);
     // Open only on playback transitions, so dismissing the dialog is persistent
     // while changing a sound, switching to the automatic path, or editing volume.
     if(starting && !view.open && !document.querySelector('dialog[open]'))view.showModal();
@@ -187,13 +173,14 @@ export function mountV2() {
     view.classList.toggle('playing',running);
     view.classList.toggle('guided',Boolean(breath.name));
     view.classList.toggle('quiet',running && ms>=quietAfter);
-    if(broken)return;
+    if(broken)return level;
     try {
-      paint(ms,t,duration,toneIcon||key,breath);
+      paint(ms,t,duration,toneIcon||key,level);
     } catch (error) {
       broken=true;
       for(const layer of [waves,glyph,edge])layer?.canvas.remove();
       console.warn('Lueur · Effets supplémentaires indisponibles',error);
     }
+    return level;
   };
 }

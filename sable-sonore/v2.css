@@ -51,8 +51,6 @@ body:has(#aurora[open]){overflow:hidden}
 #aurora.guided.quiet .lightCore{opacity:.83}
 #aurora :is(button:focus-visible, .lightFoot:has(:focus-visible)){opacity:1;scale:1}
 #aurora button:focus-visible{outline-color:var(--gold)}
-#about .v2Haptics{display:flex;align-items:center;gap:12px;padding:12px 0;cursor:pointer}
-#about .v2Haptics input{width:20px;height:20px;margin:0;accent-color:var(--gold)}
 dialog[aria-labelledby="sable-intro-title"] h2{margin:8px 0 16px}
 dialog[aria-labelledby="sable-intro-title"] button{min-height:44px}
 @media(min-aspect-ratio:3/4) {
