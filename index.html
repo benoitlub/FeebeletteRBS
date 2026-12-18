@@ -1475,13 +1475,14 @@ function createSand(canvas,space){
   ctx.globalAlpha=step;ctx.rotate(-.27*(1-step));
   flow+=((less.matches?0:faceFlow.roll)-flow)*.065;
   dive+=((less.matches?0:Math.max(0,faceFlow.y))-dive)*.055;
-  eyeX+=(-faceFlow.x*.85-eyeX)*.09;eyeY+=(faceFlow.y*.7-eyeY)*.09;
+  eyeX+=(-faceFlow.x*.95-eyeX)*.09;eyeY+=(faceFlow.y*.85-eyeY)*.09;
   const spread=Math.abs(flow),dir=Math.sign(flow),cloud=Math.max(spread,dive);
-  ctx.globalAlpha=step*(1-Math.min(1,Math.max(spread*1.25,dive*1.5)));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  ctx.globalAlpha=step*(1-Math.min(1,dive*1.5));ctx.drawImage(fig,-r*1.22,-r*1.22,r*2.44,r*2.44);
+  if(spread>.012&&dive<.95){ctx.save();ctx.globalCompositeOperation='destination-out';ctx.globalAlpha=Math.min(.92,spread*1.6)*(1-dive);const mask=ctx.createRadialGradient(eyeX*r,eyeY*r,0,eyeX*r,eyeY*r,r*.38);mask.addColorStop(0,'rgba(0,0,0,1)');mask.addColorStop(.45,'rgba(0,0,0,.8)');mask.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=mask;ctx.fillRect((eyeX-.38)*r,(eyeY-.38)*r,.76*r,.76*r);ctx.restore();}
   if(cloud>.012){ctx.globalCompositeOperation='lighter';for(const p of grainMap.get(fig)||[]){const d=.25+.75*(.5+.5*sin(p.a*3.1));
     const cx=eyeX,cy=eyeY;
     const px=p.x-cx,py=p.y-cy,dist=Math.hypot(px,py);
-    const influence=Math.exp(-dist*dist*2.7);const orbit=.35+1.65/(1+dist*dist*5);
+    const zone=.38;const q=Math.max(0,1-dist/zone);const influence=q*q*(3-2*q);if(influence<.001&&dive<.012)continue;const orbit=.35+1.65*q;
     const angle=-dir*spread*influence*(.65+.65*d+.20*sin(t*.35*orbit+p.a))*orbit;
     const ca=cos(angle),sa=sin(angle);
     const stretch=1+spread*influence*(.06+.16*d);
@@ -1491,7 +1492,7 @@ function createSand(canvas,space){
     const zoom=1+dive*(.55+2.6*d);nx*=zoom;ny*=zoom;
     const limit=Math.min(w,h)/(2*r*1.04)*.94;const radius=Math.hypot(nx,ny);if(radius>limit){if(dive>.15)continue;nx*=limit/radius;ny*=limit/radius;}
     const dx=(nx-p.x)*r,dy=(ny-p.y)*r;
-    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,cloud*5)*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45*(1+dive*2.8*d));ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.035,y-dy*.035);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
+    const x=nx*r,y=ny*r;ctx.globalAlpha=Math.min(1,p.alpha*2.5)*Math.min(1,Math.max(spread*influence*5,dive*5))*step;ctx.fillStyle=p.color;const size=Math.max(.65,p.size*r*1.45*(1+dive*2.8*d));ctx.fillRect(x,y,size,size);if(d>.88){ctx.strokeStyle=p.color;ctx.lineWidth=.6;ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-dx*.035,y-dy*.035);ctx.stroke()}}ctx.globalCompositeOperation='source-over';}
   ctx.globalAlpha=1;
   if(!less.matches){
    const scatter=sin(step*PI)+energy*.12;
