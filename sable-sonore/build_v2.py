@@ -1,6 +1,8 @@
 """Reproduce the original export, then assemble the branch's offline player."""
 from pathlib import Path
 import re
+import hashlib
+import json
 import subprocess
 import sys
 
@@ -28,6 +30,23 @@ def inline_channels():
     if re.search(r"^import |^export (?!function mountV2\()", source, re.M):
         raise ValueError("Check imports and exports in v2.mjs")
     return source.replace("export function mountV2(", "function mountV2(")
+
+
+def apply_web_overlay(page):
+    # The live player was edited directly after the archived v3/v2 assembly.
+    # Preserve the reviewed edits as a strict, auditable overlay. A change to
+    # the assembly requires an explicit rebase; never silently drop live features.
+    overlay = json.loads(read("web-player-overlay.json"))
+    if overlay["version"] != 1 or hashlib.sha256(page).hexdigest() != overlay["base_sha256"]:
+        raise ValueError("Rebase web-player-overlay.json on the reviewed assembled player")
+    lines = page.decode("utf-8").splitlines(keepends=True)
+    for change in reversed(overlay["changes"]):
+        start = change["start"]
+        end = start + len(change["old"])
+        if lines[start:end] != change["old"]:
+            raise ValueError(f"Web player overlay mismatch at line {start + 1}")
+        lines[start:end] = change["new"]
+    return "".join(lines).encode("utf-8")
 
 
 def render():
@@ -59,7 +78,7 @@ def render():
     if page.count(old) != 1:
         raise ValueError("Check the Lueur drawing hook")
     page = page.replace(old, "if(aurora.open)paintLight(t,true,{scale:lightLevel});")
-    return page.encode("utf-8")
+    return apply_web_overlay(page.encode("utf-8"))
 
 
 if __name__ == "__main__":
